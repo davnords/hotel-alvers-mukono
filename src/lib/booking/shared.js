@@ -35,7 +35,8 @@ export const INQUIRY_STATUSES = [["new", "New"], ["contacted", "Contacted"], ["c
 export const DEFAULT_SETTINGS = {
   currency: "UGX",
   highlight: "A quiet, green neighbourhood just off the main Kampala–Jinja road towards Kenya · Delicious food in our restaurant · Friendly, welcoming staff",
-  address: "500 meters off the Kampala - Jinja Highway, at the Wantoni - Katozi Road. Alvers Close, Mukono, Uganda.",
+  directions: "500 meters off the Kampala - Jinja Highway, at the Wantoni - Katozi Road",
+  address: "Alvers Close, Mukono, Uganda",
   phone: "+256 392 176623",
   whatsapp: "+256 752 601 770",
   email: "hotelalvers@gmail.com",

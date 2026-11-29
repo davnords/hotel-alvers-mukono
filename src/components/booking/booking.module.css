@@ -303,3 +303,37 @@ a.btnGhost { display: inline-flex; align-items: center; text-decoration: none; }
 .pwShow { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: #f2efe7; border-radius: 6px; font-size: 12px; padding: 5px 9px; cursor: pointer; }
 .visuallyHidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .btnDisabled { opacity: .6; }
+
+/* ---------- v5: burnt orange header & footer with an elegant green border ---------- */
+.siteHeader, .footer { --orange: #C4742E; --green-brand: #22372B; --cream: #FFF8EF; }
+.siteHeader {
+  background: var(--orange); color: var(--cream);
+  border-top: 5px solid var(--green-brand);
+  border-bottom: 5px solid var(--green-brand);
+  box-shadow: inset 0 -2px 0 rgba(255, 248, 239, .55), inset 0 2px 0 rgba(255, 248, 239, .55);
+}
+.siteHeaderInner { padding: 10px 20px; }
+.logoLink { display: inline-block; line-height: 0; border-radius: 4px; outline: 2px solid var(--green-brand); outline-offset: 0; box-shadow: 0 0 0 4px rgba(255, 248, 239, .7); }
+.logoLink img { height: 76px; width: auto; display: block; border-radius: 4px; }
+.logoLarge img { height: 132px; }
+.siteNav a { color: var(--cream); opacity: 1; font-weight: 600; font-size: 16px; text-shadow: 0 1px 2px rgba(60, 25, 5, .35); }
+.siteNav a:hover { color: #fff; border-color: rgba(255, 248, 239, .7); }
+.siteNav a.navOn { border-color: var(--green-brand); }
+.siteNav a.navCta { background: var(--green-brand); color: #fff; text-shadow: none; }
+.siteNav a.navCta:hover { background: #2f4a3a; }
+.footer {
+  background: var(--orange); color: var(--cream);
+  border-top: 6px solid var(--green-brand);
+  box-shadow: inset 0 2px 0 rgba(255, 248, 239, .55);
+}
+.footer h3 { color: #fff; font-weight: 600; border-bottom: 1px solid rgba(34, 55, 43, .55); padding-bottom: 6px; }
+.footer p { color: var(--cream); }
+.footer a { color: #fff; font-weight: 600; }
+.footer a:hover { color: var(--green-brand); }
+.footerTag { opacity: 1; }
+.footerAddress { font-weight: 600; letter-spacing: .02em; }
+.footer a.logoLink { color: inherit; text-decoration: none; }
+.footerSister { text-align: center; font-size: 15px; padding: 0 20px 18px; color: var(--cream); }
+.footerSister a { text-decoration: underline; text-underline-offset: 3px; }
+.footerBottom { background: var(--green-brand); color: var(--cream); opacity: 1; border-top: 0; }
+@media (max-width: 600px) { .logoLink img { height: 62px; } .logoLarge img { height: 110px; } }

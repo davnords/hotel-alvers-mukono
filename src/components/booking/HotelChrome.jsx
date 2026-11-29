@@ -20,12 +20,11 @@ export function useHotelInfo() {
   return info;
 }
 
-export function Wordmark({ light = false }) {
+// The hotel logo. On the orange header/footer the version with green background is used.
+export function Wordmark({ large = false }) {
   return (
-    <Link href="/" className={`${s.wordmark} ${light ? s.wordmarkLight : ""}`} aria-label="Hotel Alvers – home">
-      <span className={s.wmSmall}>Hotel</span>
-      <span className={s.wmBig}>Alvers</span>
-      <span className={s.wmPlace}>Mukono · Uganda</span>
+    <Link href="/" className={`${s.logoLink} ${large ? s.logoLarge : ""}`} aria-label="Hotel Alvers – home">
+      <img src="/brand/logo-green.png" alt="Hotel Alvers – Mukono, Uganda" />
     </Link>
   );
 }
@@ -42,7 +41,7 @@ export function SiteHeader({ active, links = BOOKING_NAV, sticky = false }) {
   return (
     <header className={`${s.siteHeader} ${sticky ? s.siteHeaderSticky : ""}`}>
       <div className={s.siteHeaderInner}>
-        <Wordmark light />
+        <Wordmark />
         <nav className={s.siteNav}>
           {links.map((l) =>
             l.href.startsWith("/")
@@ -133,7 +132,7 @@ export function MapCard({ settings, staticMap = false }) {
       <div className={s.mapText}>
         <h2 className={s.sectionTitle}>Find us</h2>
         <p>{st.address}</p>
-        <p className={s.muted}>Easy to reach from the main Kampala–Jinja road – about 24 km from Kampala and 70 km from Entebbe Airport.</p>
+        {st.directions && <p className={s.muted}>We are located {st.directions.replace(/\.$/, "")} – about 24 km from Kampala and 70 km from Entebbe Airport.</p>}
         <a className={s.btn} href={mapsLink(st.map_query)} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", textDecoration: "none", marginTop: 6 }}>
           Open in Google Maps
         </a>
@@ -176,12 +175,13 @@ export function SiteFooter({ settings }) {
     <footer className={s.footer} id="contact">
       <div className={s.footerInner}>
         <div>
-          <Wordmark light />
+          <Wordmark large />
           <p className={s.footerTag}>Your tranquil haven in Mukono – rooms, restaurant, conferences and celebrations.</p>
         </div>
         <div>
           <h3>Visit us</h3>
-          <p>{st.address}</p>
+          {st.directions && <p>We are located {st.directions.replace(/\.$/, "")}.</p>}
+          <p className={s.footerAddress}>{st.address}</p>
           <a href={mapsLink(st.map_query)} target="_blank" rel="noopener noreferrer">View on Google Maps →</a>
         </div>
         <div>
@@ -199,6 +199,11 @@ export function SiteFooter({ settings }) {
           <p>Breakfast included</p>
           {SHOW_BOOKING_LINKS && <p><Link href="/booking">Book a room</Link> · <Link href="/events">Events</Link></p>}
         </div>
+      </div>
+      <div className={s.footerSister}>
+        Visit our sister resort{" "}
+        <a href="https://riversidewoodsresort.com" target="_blank" rel="noopener noreferrer">Riverside Woods Resort</a>
+        {" "}in Ssezibwa →
       </div>
       <div className={s.footerBottom}>© {year} Hotel Alvers Mukono</div>
     </footer>
