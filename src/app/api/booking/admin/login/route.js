@@ -1,20 +1,23 @@
-// POST = log in with the admin password, DELETE = log out.
+// POST = log in (staff or superadmin password), DELETE = log out.
 import { NextResponse } from "next/server";
-import { checkPassword, createSessionValue, COOKIE, cookieOptions } from "@/lib/booking/auth";
-
+import { checkLogin, createSessionValue, COOKIE, cookieOptions } from "@/lib/booking/auth";
 
 export async function POST(request) {
-  if (!process.env.ADMIN_PASSWORD) {
-    return NextResponse.json({ error: "ADMIN_PASSWORD is not set in Vercel." }, { status: 500 });
-  }
   let body = {};
   try { body = await request.json(); } catch {}
-  if (!checkPassword(body.password)) {
+  let role = null;
+  try {
+    role = await checkLogin(body.password);
+  } catch (e) {
+    console.error(e);
+    return NextResponse.json({ error: "Could not check the password (database not reachable)." }, { status: 500 });
+  }
+  if (!role) {
     await new Promise((r) => setTimeout(r, 800)); // slow down guessing
     return NextResponse.json({ error: "Wrong password" }, { status: 401 });
   }
-  const res = NextResponse.json({ ok: true });
-  res.cookies.set(COOKIE, createSessionValue(), cookieOptions);
+  const res = NextResponse.json({ ok: true, role });
+  res.cookies.set(COOKIE, await createSessionValue(role), cookieOptions);
   return res;
 }
 

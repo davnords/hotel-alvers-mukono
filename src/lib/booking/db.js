@@ -113,6 +113,7 @@ export async function ensureSchema() {
         ALTER TABLE ba_bookings ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'website';
         ALTER TABLE ba_bookings ADD COLUMN IF NOT EXISTS history TEXT NOT NULL DEFAULT '';
         ALTER TABLE ba_bookings ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+        ALTER TABLE ba_bookings ADD COLUMN IF NOT EXISTS id_number TEXT NOT NULL DEFAULT '';
         CREATE INDEX IF NOT EXISTS ba_bookings_dates ON ba_bookings (room_type_id, check_in, check_out);
         CREATE TABLE IF NOT EXISTS ba_inquiries (
           id SERIAL PRIMARY KEY,
@@ -130,6 +131,13 @@ export async function ensureSchema() {
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
         ALTER TABLE ba_inquiries ADD COLUMN IF NOT EXISTS notes TEXT NOT NULL DEFAULT '';
+        ALTER TABLE ba_inquiries ADD COLUMN IF NOT EXISTS confirmation_sent BOOLEAN NOT NULL DEFAULT FALSE;
+        ALTER TABLE ba_inquiries ADD COLUMN IF NOT EXISTS quote_total INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE ba_inquiries ADD COLUMN IF NOT EXISTS amount_paid INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE ba_inquiries ADD COLUMN IF NOT EXISTS payment_status TEXT NOT NULL DEFAULT 'unpaid';
+        ALTER TABLE ba_inquiries ADD COLUMN IF NOT EXISTS payment_method TEXT NOT NULL DEFAULT '';
+        ALTER TABLE ba_inquiries ADD COLUMN IF NOT EXISTS history TEXT NOT NULL DEFAULT '';
+        ALTER TABLE ba_inquiries ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
         CREATE TABLE IF NOT EXISTS ba_photos (
           id SERIAL PRIMARY KEY,
           url TEXT NOT NULL DEFAULT '',
@@ -149,6 +157,11 @@ export async function ensureSchema() {
       await db.query(
         "UPDATE ba_settings SET value = $1 WHERE key = 'phone' AND value = $2",
         [DEFAULT_SETTINGS.phone, "+256 782 353140 / +256 752 601 770"]
+      );
+      // 2026-11-29: new address text (only replaces the old default, never a text the hotel wrote itself).
+      await db.query(
+        "UPDATE ba_settings SET value = $1 WHERE key = 'address' AND value = $2",
+        [DEFAULT_SETTINGS.address, "Alvers Close, near Kampala–Jinja Road, Mukono, Uganda"]
       );
       const ph = await db.query("SELECT COUNT(*)::int AS n FROM ba_photos");
       if (ph.rows[0].n === 0) {
@@ -184,7 +197,8 @@ export async function query(text, params) {
 }
 
 export async function getSettings() {
-  const { rows } = await query("SELECT key, value FROM ba_settings");
+  // Password hashes (auth_*) are stored in the same table but never leave the server.
+  const { rows } = await query("SELECT key, value FROM ba_settings WHERE key NOT LIKE 'auth\\_%'");
   const s = { ...DEFAULT_SETTINGS };
   for (const r of rows) s[r.key] = r.value;
   return s;
