@@ -202,8 +202,7 @@ export function SiteFooter({ settings }) {
       </div>
       <div className={s.footerSister}>
         Visit our sister resort{" "}
-        <a href="https://riversidewoodsresort.com" target="_blank" rel="noopener noreferrer">Riverside Woods Resort</a>
-        {" "}in Ssezibwa →
+        <a href="https://riversidewoodsresort.com" target="_blank" rel="noopener noreferrer">Riverside Woods Ssezibwa</a> →
       </div>
       <div className={s.footerBottom}>© {year} Hotel Alvers Mukono</div>
     </footer>

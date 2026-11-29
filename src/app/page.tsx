@@ -219,7 +219,7 @@ export default function Home() {
                   We have many international clients and friends and travel frequently to learn more how to make the stay with us pleasant and easy.
                 </p>
                 <p className="mb-4">
-                  Next to our farm in Ssezibwa we have also developed a resort, <Link className="font-bold" href={'https://www.riversidewoodsresort.com/'}>Riverside Woods</Link>, that has a very nice nature around it with a famous waterfall and forest. Here you can enjoy walks in the nature, take a bicycle tour, enjoy a sunset barbecue or just relax with a nice view of the valley.
+                  Next to our farm in Ssezibwa we have also developed a resort, <Link className="font-bold" href={'https://www.riversidewoodsresort.com/'}>Riverside Woods Ssezibwa</Link>, that has a very nice nature around it with a famous waterfall and forest. Here you can enjoy walks in the nature, take a bicycle tour, enjoy a sunset barbecue or just relax with a nice view of the valley.
                 </p>
                 <p className="font-medium text-gray-900">
                   We look forward to seeing you!
