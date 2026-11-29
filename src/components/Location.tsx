@@ -15,7 +15,7 @@ function Location() {
           <div className="space-y-4">
             <h3 className="text-2xl font-semibold">Find Us in Mukono</h3>
             <p className="text-gray-600">
-              Located in the vibrant city of Mukono, Hotel Alvers is easily accessible
+              Located near the vibrant city of Mukono, Hotel Alvers is easily accessible
               and situated close to major attractions.
             </p>
             <div className="flex items-center gap-2">

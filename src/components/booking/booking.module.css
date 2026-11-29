@@ -337,3 +337,13 @@ a.btnGhost { display: inline-flex; align-items: center; text-decoration: none; }
 .footerSister a { text-decoration: underline; text-underline-offset: 3px; }
 .footerBottom { background: var(--green-brand); color: var(--cream); opacity: 1; border-top: 0; }
 @media (max-width: 600px) { .logoLink img { height: 62px; } .logoLarge img { height: 110px; } }
+
+/* ---------- v6: taller header, bigger logo, wider green frame ---------- */
+.siteHeader { border-top-width: 8px; border-bottom-width: 8px; }
+.siteHeaderInner { padding: 14px 20px; }
+.logoLink { outline-width: 4px; box-shadow: 0 0 0 6px rgba(255, 248, 239, .7); }
+.logoLink img { height: 100px; }
+.logoLarge img { height: 150px; }
+.siteNav a { font-size: 17px; }
+.footer { border-top-width: 8px; }
+@media (max-width: 600px) { .logoLink img { height: 76px; } .logoLarge img { height: 120px; } }
