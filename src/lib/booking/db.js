@@ -114,6 +114,7 @@ export async function ensureSchema() {
         ALTER TABLE ba_bookings ADD COLUMN IF NOT EXISTS history TEXT NOT NULL DEFAULT '';
         ALTER TABLE ba_bookings ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
         ALTER TABLE ba_bookings ADD COLUMN IF NOT EXISTS id_number TEXT NOT NULL DEFAULT '';
+        ALTER TABLE ba_bookings ADD COLUMN IF NOT EXISTS nationality TEXT NOT NULL DEFAULT '';
         CREATE INDEX IF NOT EXISTS ba_bookings_dates ON ba_bookings (room_type_id, check_in, check_out);
         CREATE TABLE IF NOT EXISTS ba_inquiries (
           id SERIAL PRIMARY KEY,
@@ -168,6 +169,8 @@ export async function ensureSchema() {
         "UPDATE ba_settings SET value = $1 WHERE key = 'address' AND value = $2",
         [DEFAULT_SETTINGS.address, "500 meters off the Kampala - Jinja Highway, at the Wantoni - Katozi Road. Alvers Close, Mukono, Uganda."]
       );
+      // 2026-11-29 (v8): correct spelling of the road name – Katosi, not Katozi.
+      await db.query("UPDATE ba_settings SET value = REPLACE(value, 'Katozi', 'Katosi') WHERE value LIKE '%Katozi%'");
       const ph = await db.query("SELECT COUNT(*)::int AS n FROM ba_photos");
       if (ph.rows[0].n === 0) {
         let i = 0;

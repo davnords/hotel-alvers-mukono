@@ -117,6 +117,7 @@ function BookingModal({ booking, rooms, settings, onSave, onClose, role, onDelet
             <div className={s.field}><label>E-mail</label><input className={s.input} type="email" value={b.email} onChange={set("email")} /></div>
             <div className={s.field}><label>Phone</label><input className={s.input} value={b.phone} onChange={set("phone")} /></div>
             <div className={s.field}><label>Passport or ID number</label><input className={s.input} value={b.id_number || ""} onChange={set("id_number")} placeholder="Filled in at check-in" autoComplete="off" /></div>
+            <div className={s.field}><label>Nationality</label><input className={s.input} value={b.nationality || ""} onChange={set("nationality")} placeholder="e.g. Ugandan, Swedish" autoComplete="off" /></div>
             <div className={s.field}><label>Booked via</label>
               <select className={s.select} value={b.source} onChange={set("source")}>{BOOKING_SOURCES.map((x) => <option key={x}>{x}</option>)}</select>
             </div>
