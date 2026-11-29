@@ -1,12 +1,5 @@
 import Image from "next/image";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
-import { Card, CardContent } from "@/components/ui/card";
+import PhotoGrid from "@/components/PhotoGrid";
 import PhoneButton from "@/components/PhoneButton";
 import Location from "@/components/Location";
 import Testimonials from "@/components/Testimonials";
@@ -63,7 +56,7 @@ export default function Home() {
       <Navbar />
       <main className="min-h-screen w-full overflow-x-hidden">
         {/* Hero Section */}
-        <section id="hero" className="relative h-[80vh] flex items-center justify-center">
+        <section id="hero" className="relative h-[58vh] min-h-[460px] md:h-[60vh] flex items-center justify-center py-8">
           <div className="absolute inset-0 z-0">
             <Image
               src="/hotel/hotel_front_wide.jpeg"
@@ -79,10 +72,10 @@ export default function Home() {
               <img
                 src="/brand/logo.png"
                 alt="Hotel Alvers – Mukono, Uganda"
-                className="w-44 md:w-56 h-auto rounded-xl bg-[#fff8ef]/95 p-4 md:p-5 shadow-2xl ring-1 ring-white/60"
+                className="w-36 md:w-44 h-auto rounded-xl bg-[#fff8ef]/95 p-4 md:p-5 shadow-2xl ring-1 ring-white/60"
               />
             </h1>
-            <p className="text-xl md:text-2xl mb-8">Your Tranquil Haven in Mukono, Kampala</p>
+            <p className="text-xl md:text-2xl mb-6">Your Tranquil Haven in Mukono near Kampala</p>
             {SHOW_BOOKING_LINKS && (
               <div className="flex flex-col sm:flex-row gap-4 justify-center mb-4">
                 <a
@@ -123,23 +116,23 @@ export default function Home() {
         {/* Experience Section */}
         <section id="experience" className="py-20 px-4 md:px-8 bg-gray-50">
           <div className="max-w-6xl mx-auto">
-            <h2 className="text-3xl md:text-4xl font-bold mb-12 text-center">
+            <h2 className="text-3xl md:text-4xl font-bold mb-8 text-center">
               Experience Our Hotel
             </h2>
 
             <Tabs defaultValue="rooms" className="w-full">
-              <TabsList className="grid w-full grid-cols-3 mb-8">
-                <TabsTrigger value="rooms" className="flex items-center gap-2">
+              <TabsList className="grid w-full max-w-3xl mx-auto grid-cols-3 gap-2 sm:gap-4 mb-8 h-auto bg-transparent p-0">
+                <TabsTrigger value="rooms" className="flex items-center justify-center gap-2 rounded-lg border-2 border-[#22372B] bg-white px-3 py-3 text-sm sm:text-base font-semibold text-[#22372B] shadow-sm transition-colors cursor-pointer hover:bg-[#22372B]/10 data-[state=active]:border-[#22372B] data-[state=active]:bg-[#C4742E] data-[state=active]:text-white data-[state=active]:shadow-md">
                   <Hotel className="h-4 w-4" />
                   <span className="hidden sm:inline">Rooms & Suites</span>
                   <span className="sm:hidden">Rooms</span>
                 </TabsTrigger>
-                <TabsTrigger value="dining" className="flex items-center gap-2">
+                <TabsTrigger value="dining" className="flex items-center justify-center gap-2 rounded-lg border-2 border-[#22372B] bg-white px-3 py-3 text-sm sm:text-base font-semibold text-[#22372B] shadow-sm transition-colors cursor-pointer hover:bg-[#22372B]/10 data-[state=active]:border-[#22372B] data-[state=active]:bg-[#C4742E] data-[state=active]:text-white data-[state=active]:shadow-md">
                   <Coffee className="h-4 w-4" />
                   <span className="hidden sm:inline">Restaurant & Bar</span>
                   <span className="sm:hidden">Dining</span>
                 </TabsTrigger>
-                <TabsTrigger value="facilities" className="flex items-center gap-2">
+                <TabsTrigger value="facilities" className="flex items-center justify-center gap-2 rounded-lg border-2 border-[#22372B] bg-white px-3 py-3 text-sm sm:text-base font-semibold text-[#22372B] shadow-sm transition-colors cursor-pointer hover:bg-[#22372B]/10 data-[state=active]:border-[#22372B] data-[state=active]:bg-[#C4742E] data-[state=active]:text-white data-[state=active]:shadow-md">
                   <Warehouse className="h-4 w-4" />
                   <span className="hidden sm:inline">Facilities</span>
                   <span className="sm:hidden">More</span>
@@ -148,85 +141,28 @@ export default function Home() {
 
               <TabsContent value="rooms">
                 <div className="space-y-4">
-                  <p className="text-center text-gray-600 mb-8">
+                  <p className="text-center text-gray-600 mb-6 max-w-3xl mx-auto">
                     Enjoy luxurious rooms and suites designed for your comfort, complete with mosquito nets. On request, our staff ensures a bug-free evening for a peaceful stay.
                   </p>
-                  <Carousel className="w-full max-w-4xl mx-auto">
-                    <CarouselContent>
-                      {roomImages.map((image, index) => (
-                        <CarouselItem key={index}>
-                          <Card>
-                            <CardContent className="p-0 aspect-video relative">
-                              <Image
-                                src={image}
-                                alt={`Room Image ${index + 1}`}
-                                fill
-                                className="object-cover rounded-lg"
-                              />
-                            </CardContent>
-                          </Card>
-                        </CarouselItem>
-                      ))}
-                    </CarouselContent>
-                    <CarouselPrevious />
-                    <CarouselNext />
-                  </Carousel>
+                  <PhotoGrid images={roomImages} label="Room" />
                 </div>
               </TabsContent>
 
               <TabsContent value="dining">
                 <div className="space-y-4">
-                  <p className="text-center text-gray-600 mb-8">
+                  <p className="text-center text-gray-600 mb-6 max-w-3xl mx-auto">
                     Indulge in a culinary journey at our restaurant and bar, where we serve a delightful blend of local Ugandan flavors and international cuisine. Whether you’re craving traditional dishes crafted with authentic ingredients or global favorites prepared to perfection, our menu offers something for everyone.
                   </p>
-                  <Carousel className="w-full max-w-4xl mx-auto">
-                    <CarouselContent>
-                      {foodImages.map((image, index) => (
-                        <CarouselItem key={index}>
-                          <Card>
-                            <CardContent className="p-0 aspect-video relative">
-                              <Image
-                                src={image}
-                                alt={`Food Image ${index + 1}`}
-                                fill
-                                className="object-cover rounded-lg"
-                              />
-                            </CardContent>
-                          </Card>
-                        </CarouselItem>
-                      ))}
-                    </CarouselContent>
-                    <CarouselPrevious />
-                    <CarouselNext />
-                  </Carousel>
+                  <PhotoGrid images={foodImages} label="Restaurant & bar" />
                 </div>
               </TabsContent>
 
               <TabsContent value="facilities">
                 <div className="space-y-4">
-                  <p className="text-center text-gray-600 mb-8">
+                  <p className="text-center text-gray-600 mb-6 max-w-3xl mx-auto">
                     Explore our modern amenities including conference rooms, an elegant event hall for weddings and celebrations, and beautiful gardens
                   </p>
-                  <Carousel className="w-full max-w-4xl mx-auto">
-                    <CarouselContent>
-                      {facilityImages.map((image, index) => (
-                        <CarouselItem key={index}>
-                          <Card>
-                            <CardContent className="p-0 aspect-video relative">
-                              <Image
-                                src={image}
-                                alt={`Facility Image ${index + 1}`}
-                                fill
-                                className="object-cover rounded-lg"
-                              />
-                            </CardContent>
-                          </Card>
-                        </CarouselItem>
-                      ))}
-                    </CarouselContent>
-                    <CarouselPrevious />
-                    <CarouselNext />
-                  </Carousel>
+                  <PhotoGrid images={facilityImages} label="Facilities" />
                 </div>
               </TabsContent>
             </Tabs>
