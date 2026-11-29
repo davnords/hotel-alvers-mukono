@@ -19,7 +19,7 @@ export async function GET(request) {
         { header: "Check-in", width: 12, type: "date" }, { header: "Check-out", width: 12, type: "date" },
         { header: "Nights", width: 8, type: "number" }, { header: "Room type", width: 30 },
         { header: "Rooms", width: 7, type: "number" }, { header: "Guests", width: 7, type: "number" },
-        { header: "Name", width: 22 }, { header: "Passport / ID number", width: 20 },
+        { header: "Name", width: 22 }, { header: "Nationality", width: 16 }, { header: "Passport / ID number", width: 20 },
         { header: "E-mail", width: 26 }, { header: "Phone", width: 17 },
         { header: "Total", width: 12, type: "number" }, { header: "Currency", width: 9 },
         { header: "Payment", width: 11 }, { header: "Amount paid", width: 12, type: "number" },
@@ -30,7 +30,7 @@ export async function GET(request) {
       ],
       rows: bookings.map((b) => [
         b.ref, b.status, b.check_in, b.check_out, b.nights, b.room_type_name, b.rooms, b.guests,
-        b.name, b.id_number, b.email, b.phone, b.total, b.currency, b.payment_status, b.amount_paid,
+        b.name, b.nationality, b.id_number, b.email, b.phone, b.total, b.currency, b.payment_status, b.amount_paid,
         Math.max(0, b.total - b.amount_paid), b.payment_method, b.confirmation_sent ? "Yes" : "No", b.source,
         b.message, b.notes, ts(b.created_at),
       ]),

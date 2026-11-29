@@ -67,6 +67,7 @@ async function saveBooking(b, role) {
   if (email && !isEmail(email)) return bad("The e-mail address is not valid.");
   const amountPaid = int(b.amount_paid ?? 0) ?? 0;
   const idNumber = cleanText(b.id_number, 60);
+  const nationality = cleanText(b.nationality, 60);
   const override = role === "super" && !!b.override;
 
   await ensureSchema();
@@ -116,21 +117,22 @@ async function saveBooking(b, role) {
       log.push(`Created by staff (${source})`);
     }
     if (overbooked) log.push(`Overbooked by superadmin (+${overbooked} room(s) above availability)`);
+    if (old && (old.nationality || "") !== nationality) log.push(nationality ? `Nationality: ${nationality}` : "Nationality removed");
     if (old && (old.id_number || "") !== idNumber) log.push(idNumber ? "Passport / ID number updated" : "Passport / ID number removed");
     const history = ((old?.history || "") + log.map((l) => `\n${stamp()}  ${l}`).join("")).trim();
 
     const vals = [
       rt.id, rt.name, checkIn, checkOut, nights, rooms, guests, rt.price_per_night, rt.extra_person_fee, total,
       name, email, phone, cleanText(b.message, 1500), status, paymentStatus, amountPaid, paymentMethod,
-      cleanText(b.notes, 3000), !!b.confirmation_sent, source, history, idNumber,
+      cleanText(b.notes, 3000), !!b.confirmation_sent, source, history, idNumber, nationality,
     ];
     let saved;
     if (isNew) {
       saved = (await client.query(
         `INSERT INTO ba_bookings (room_type_id, room_type_name, check_in, check_out, nights, rooms, guests, price_per_night,
            extra_person_fee, total, name, email, phone, message, status, payment_status, amount_paid, payment_method,
-           notes, confirmation_sent, source, history, id_number, ref, currency)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25) RETURNING id, ref`,
+           notes, confirmation_sent, source, history, id_number, nationality, ref, currency)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26) RETURNING id, ref`,
         [...vals, makeRef("ALV"), settings.currency]
       )).rows[0];
     } else {
@@ -138,8 +140,8 @@ async function saveBooking(b, role) {
         `UPDATE ba_bookings SET room_type_id=$1, room_type_name=$2, check_in=$3, check_out=$4, nights=$5, rooms=$6, guests=$7,
            price_per_night=$8, extra_person_fee=$9, total=$10, name=$11, email=$12, phone=$13, message=$14, status=$15,
            payment_status=$16, amount_paid=$17, payment_method=$18, notes=$19, confirmation_sent=$20, source=$21, history=$22,
-           id_number=$23, updated_at=NOW()
-         WHERE id=$24 RETURNING id, ref`,
+           id_number=$23, nationality=$24, updated_at=NOW()
+         WHERE id=$25 RETURNING id, ref`,
         [...vals, old.id]
       )).rows[0];
     }
