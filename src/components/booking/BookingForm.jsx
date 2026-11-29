@@ -120,7 +120,10 @@ function BookingFormInner({ today, settings }) {
             {done.roomName} · {done.nights} night{done.nights > 1 ? "s" : ""} · estimated {formatMoney(done.total, done.currency)}
           </p>
           <p className={s.note}>
-            This is a <b>preliminary booking</b>. We have sent a confirmation of your request to <b>{done.email}</b>.
+            This is a <b>preliminary booking</b>.{" "}
+            {done.mailSent
+              ? <>We have sent a confirmation of your request to <b>{done.email}</b>.</>
+              : <>Please note your booking reference above.</>}{" "}
             Our staff will contact you as soon as possible to confirm your reservation. No payment is needed now.
           </p>
           <div className={s.actions} style={{ justifyContent: "center" }}>

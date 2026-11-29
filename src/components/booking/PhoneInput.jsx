@@ -13,6 +13,11 @@ export default function PhoneInput({ id = "phone", value, onChange, required }) 
         onChange={(e) => {
           const v = e.target.value.replace(/^\s*\+/, "");
           onChange(v.trim() ? "+" + v : "");
+        }}
+        onBlur={() => {
+          // A local Ugandan number (07…) is turned into the international form (+256 7…).
+          const v = String(value || "").replace(/^\+/, "").trim();
+          if (/^0\d/.test(v)) onChange("+256 " + v.slice(1));
         }} />
     </div>
   );

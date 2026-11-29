@@ -115,7 +115,7 @@ export async function POST(request) {
     info: settings,
   });
 
-  await Promise.all([
+  const [mailSent] = await Promise.all([
     sendMail({ to: booking.email, subject: `Booking request received – ${booking.ref}`, ...guestMail, replyTo: hotelEmail() || undefined }),
     hotelEmail()
       ? sendMail({ to: hotelEmail(), subject: `New booking ${booking.ref}: ${booking.name}, ${prettyDate(booking.check_in)}`, ...hotelMail, replyTo: booking.email })
@@ -134,5 +134,6 @@ export async function POST(request) {
     total: booking.total,
     currency: cur,
     nights: booking.nights,
+    mailSent: !!mailSent,
   });
 }
