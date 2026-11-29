@@ -65,7 +65,7 @@ export async function POST(request) {
     info: settings,
   });
 
-  await Promise.all([
+  const [mailSent] = await Promise.all([
     sendMail({ to: email, subject: `Enquiry received – ${ref}`, ...guestMail, replyTo: hotelEmail() || undefined }),
     hotelEmail()
       ? sendMail({ to: hotelEmail(), subject: `New ${eventType.toLowerCase()} enquiry ${ref}: ${name}`, ...hotelMail, replyTo: email })
@@ -77,5 +77,5 @@ export async function POST(request) {
     ),
   ]);
 
-  return NextResponse.json({ ok: true, ref });
+  return NextResponse.json({ ok: true, ref, mailSent: !!mailSent });
 }

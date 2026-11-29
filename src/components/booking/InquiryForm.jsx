@@ -50,7 +50,7 @@ export default function InquiryForm({ defaultType = "" }) {
           <p>Your reference:</p>
           <div className={s.ref}>{done.ref}</div>
           <p className={s.note}>
-            We have sent a copy to <b>{f.email}</b>. Our events team will get back to you as soon as possible
+            {done.mailSent ? <>We have sent a copy to <b>{f.email}</b>. </> : null}Our events team will get back to you as soon as possible
             with availability and a quotation.
           </p>
           <div className={s.actions} style={{ justifyContent: "center" }}>
