@@ -697,7 +697,8 @@ function Settings({ settings, patch }) {
         <span className={s.muted}>Separate the points with a dot “·” – each point is shown with its own bullet.</span>
       </div>
       <div className={s.grid2} style={{ marginTop: 14 }}>
-        <div className={s.field}><label>Address</label><input className={s.input} value={v.address} onChange={set("address")} /></div>
+        <div className={s.field}><label>Directions (shown as “We are located …”)</label><input className={s.input} value={v.directions || ""} onChange={set("directions")} /></div>
+        <div className={s.field}><label>Address (own line, e.g. Alvers Close, Mukono, Uganda)</label><input className={s.input} value={v.address} onChange={set("address")} /></div>
         <div className={s.field}><label>Phone (separate numbers with /)</label><input className={s.input} value={v.phone} onChange={set("phone")} /></div>
         <div className={s.field}><label>WhatsApp number</label><input className={s.input} value={v.whatsapp || ""} onChange={set("whatsapp")} /></div>
         <div className={s.field}><label>E-mail</label><input className={s.input} value={v.email} onChange={set("email")} /></div>

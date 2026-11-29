@@ -21,23 +21,39 @@ import { SHOW_BOOKING_LINKS } from "@/lib/booking/shared";
 
 const roomImages = [
   "/rooms/room_2.jpeg",
+  "/hotel/picture-2.jpg",
   "/rooms/room_4.jpeg",
+  "/hotel/picture-3.jpg",
+  "/booking/gallery/double-room.jpg",
   "/rooms/room_3.jpeg",
+  "/hotel/picture-4.jpg",
+  "/booking/gallery/two-beds.jpg",
   "/rooms/room_5.jpeg",
+  "/rooms/room_1.jpeg",
+  "/booking/gallery/bathroom.jpg",
 ];
 
 const foodImages = [
   "/hotel/restaurant_2.jpeg",
   "/food/picture-1.jpeg",
+  "/hotel/restaurant.jpeg",
   "/food/picture-2.jpeg",
   "/food/picture-3.jpeg",
+  "/booking/gallery/dinner-1.jpg",
   "/food/picture-4.jpeg",
+  "/booking/gallery/dinner-2.jpg",
 ];
 
 const facilityImages = [
+  "/hotel/hotel_front_wide.jpeg",
+  "/hotel/picture-1.jpg",
   "/hotel/flower.jpeg",
-  "/hotel/front_gate.jpeg",
+  "/booking/gallery/conference.jpg",
+  "/booking/gallery/hall.jpg",
+  "/booking/gallery/wedding-1.jpg",
+  "/booking/gallery/wedding-stage.jpg",
   "/hotel/front.jpg",
+  "/booking/gallery/hotel.jpg",
 ];
 
 export default function Home() {
@@ -58,10 +74,13 @@ export default function Home() {
             />
           </div>
           <div className="relative z-10 text-center text-white px-4">
-            <h1 className="mb-6 inline-flex flex-col items-center leading-none" aria-label="Hotel Alvers">
-              <span className="text-sm md:text-base uppercase tracking-[0.45em] pl-[0.45em] text-[#d9b36a]">Hotel</span>
-              <span className="text-6xl md:text-8xl tracking-wide my-2" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>Alvers</span>
-              <span className="text-xs md:text-sm uppercase tracking-[0.3em] pl-[0.3em] pt-2 border-t border-[#d9b36a]/70 text-white/85">Mukono · Uganda</span>
+            <h1 className="mb-6 flex justify-center" aria-label="Hotel Alvers – Mukono, Uganda">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/brand/logo.png"
+                alt="Hotel Alvers – Mukono, Uganda"
+                className="w-44 md:w-56 h-auto rounded-xl bg-[#fff8ef]/95 p-4 md:p-5 shadow-2xl ring-1 ring-white/60"
+              />
             </h1>
             <p className="text-xl md:text-2xl mb-8">Your Tranquil Haven in Mukono, Kampala</p>
             {SHOW_BOOKING_LINKS && (
@@ -94,9 +113,9 @@ export default function Home() {
               Welcome to Hotel Alvers
             </h2>
             <p className="text-lg text-gray-600 text-center max-w-3xl mx-auto">
-              Experience unparalleled service in the heart of Mukono, Uganda. The hotel is located in the centre of Mukono Town, which is situated c. 21km east of Central Kampala. Our hotel combines
-              modern comfort with traditional African hospitality to create an unforgettable
-              stay for our guests.
+              Experience unparalleled service near Mukono, Uganda. The hotel is located in a tranquil area close to
+              the centre of Mukono Town, which is situated 21 km east of central Kampala. Our hotel combines modern
+              comfort with traditional African hospitality to create an unforgettable stay for our guests.
             </p>
           </div>
         </section>
@@ -186,7 +205,7 @@ export default function Home() {
               <TabsContent value="facilities">
                 <div className="space-y-4">
                   <p className="text-center text-gray-600 mb-8">
-                    Explore our modern amenities including conference rooms and beautiful gardens
+                    Explore our modern amenities including conference rooms, an elegant event hall for weddings and celebrations, and beautiful gardens
                   </p>
                   <Carousel className="w-full max-w-4xl mx-auto">
                     <CarouselContent>

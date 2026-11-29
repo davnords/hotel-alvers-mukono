@@ -163,6 +163,11 @@ export async function ensureSchema() {
         "UPDATE ba_settings SET value = $1 WHERE key = 'address' AND value = $2",
         [DEFAULT_SETTINGS.address, "Alvers Close, near Kampala–Jinja Road, Mukono, Uganda"]
       );
+      // 2026-11-29 (v5): directions now have their own field; the address keeps only "Alvers Close, …".
+      await db.query(
+        "UPDATE ba_settings SET value = $1 WHERE key = 'address' AND value = $2",
+        [DEFAULT_SETTINGS.address, "500 meters off the Kampala - Jinja Highway, at the Wantoni - Katozi Road. Alvers Close, Mukono, Uganda."]
+      );
       const ph = await db.query("SELECT COUNT(*)::int AS n FROM ba_photos");
       if (ph.rows[0].n === 0) {
         let i = 0;
