@@ -260,20 +260,37 @@ export async function PATCH(request) {
       );
       break;
     }
-    case "addClosure": {
-      const c = b.closure || {};
-      if (!isIsoDate(c.start_date) || !isIsoDate(c.end_date)) return bad("Please choose both dates.");
-      if (c.end_date <= c.start_date) return bad("“Open again from” must be after “Closed from”.");
-      if (nightsBetween(c.start_date, c.end_date) > 366) return bad("A closed period can be at most one year.");
-      const typeId = c.room_type_id ? int(c.room_type_id, 1) : null;
-      if (typeId && !(await query("SELECT 1 FROM ba_room_types WHERE id=$1", [typeId])).rows[0]) return bad("Unknown room type");
-      const all = c.rooms_closed === "" || c.rooms_closed == null || c.rooms_closed === "all";
-      const n = all ? null : Number(c.rooms_closed);
-      if (!all && (!Number.isInteger(n) || n < 1)) return bad("Choose how many rooms to close.");
-      await query(
-        "INSERT INTO ba_closures (room_type_id, start_date, end_date, rooms_closed, note) VALUES ($1,$2,$3,$4,$5)",
-        [typeId, c.start_date, c.end_date, n, cleanText(c.note, 200)]
-      );
+    case "addClosure":
+    case "addClosures": {
+      const list = b.action === "addClosures" ? (Array.isArray(b.closures) ? b.closures : []) : [b.closure || {}];
+      if (!list.length || list.length > 50) return bad("Nothing to save.");
+      const rows = [];
+      for (const c of list) {
+        if (!isIsoDate(c.start_date) || !isIsoDate(c.end_date)) return bad("Please choose both dates.");
+        if (c.end_date <= c.start_date) return bad("“Open again from” must be after the first night.");
+        if (nightsBetween(c.start_date, c.end_date) > 366) return bad("A closed period can be at most one year.");
+        const typeId = c.room_type_id ? int(c.room_type_id, 1) : null;
+        if (typeId && !(await query("SELECT 1 FROM ba_room_types WHERE id=$1", [typeId])).rows[0]) return bad("Unknown room type");
+        const all = c.rooms_closed === "" || c.rooms_closed == null || c.rooms_closed === "all";
+        const n = all ? null : Number(c.rooms_closed);
+        if (!all && (!Number.isInteger(n) || n < 1)) return bad("Choose how many rooms to close.");
+        rows.push([typeId, c.start_date, c.end_date, n, cleanText(c.note, 200)]);
+      }
+      const client = await getPool().connect();
+      try {
+        await client.query("BEGIN");
+        for (const r of rows) {
+          await client.query(
+            "INSERT INTO ba_closures (room_type_id, start_date, end_date, rooms_closed, note) VALUES ($1,$2,$3,$4,$5)", r
+          );
+        }
+        await client.query("COMMIT");
+      } catch (e) {
+        await client.query("ROLLBACK").catch(() => {});
+        throw e;
+      } finally {
+        client.release();
+      }
       break;
     }
     case "deleteClosure": {

@@ -360,3 +360,8 @@ a.btnGhost { display: inline-flex; align-items: center; text-decoration: none; }
 .logoLink img { height: 84px; border-radius: 0; }
 .logoLarge img { height: 120px; }
 @media (max-width: 600px) { .logoLink img { height: 64px; } .logoLarge img { height: 96px; } }
+.openTable { width: 100%; max-width: 640px; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+.openTable th { text-align: left; font-weight: 600; color: var(--muted, #6b6b6b); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.openTable td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.openTable select { min-width: 150px; }
+.openChanged td { background: #fff4e5; }
