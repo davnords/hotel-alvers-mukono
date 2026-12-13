@@ -139,6 +139,15 @@ export async function ensureSchema() {
         ALTER TABLE ba_inquiries ADD COLUMN IF NOT EXISTS payment_method TEXT NOT NULL DEFAULT '';
         ALTER TABLE ba_inquiries ADD COLUMN IF NOT EXISTS history TEXT NOT NULL DEFAULT '';
         ALTER TABLE ba_inquiries ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+        CREATE TABLE IF NOT EXISTS ba_closures (
+          id SERIAL PRIMARY KEY,
+          room_type_id INTEGER,              -- NULL = all room types
+          start_date DATE NOT NULL,          -- first closed night
+          end_date DATE NOT NULL,            -- open again from this date (like a check-out date)
+          rooms_closed INTEGER,              -- NULL = all rooms of the type
+          note TEXT NOT NULL DEFAULT '',
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
         CREATE TABLE IF NOT EXISTS ba_photos (
           id SERIAL PRIMARY KEY,
           url TEXT NOT NULL DEFAULT '',
@@ -216,16 +225,20 @@ export async function getSettings() {
 // Every booking that is not cancelled / no-show blocks rooms, so the hotel is never overbooked.
 export async function availableRooms(client, roomTypeId, totalRooms, checkIn, checkOut, excludeBookingId = null) {
   const { rows } = await client.query(
-    `SELECT COALESCE(MAX(booked), 0)::int AS max_booked FROM (
+    // Per night: booked rooms + rooms closed by the hotel (Closed dates). The worst night decides.
+    `SELECT COALESCE(MAX(booked + closed), 0)::int AS max_booked FROM (
        SELECT d::date AS night,
               (SELECT COALESCE(SUM(rooms),0) FROM ba_bookings b
                 WHERE b.room_type_id = $1
                   AND b.status = ANY($5::text[])
                   AND b.check_in <= d::date AND b.check_out > d::date
-                  AND ($4::int IS NULL OR b.id <> $4::int)) AS booked
+                  AND ($4::int IS NULL OR b.id <> $4::int)) AS booked,
+              (SELECT COALESCE(SUM(COALESCE(c.rooms_closed, $6::int)),0) FROM ba_closures c
+                WHERE (c.room_type_id IS NULL OR c.room_type_id = $1)
+                  AND c.start_date <= d::date AND c.end_date > d::date) AS closed
        FROM generate_series($2::date, $3::date - INTERVAL '1 day', INTERVAL '1 day') d
      ) t`,
-    [roomTypeId, checkIn, checkOut, excludeBookingId, BLOCKING_STATUSES]
+    [roomTypeId, checkIn, checkOut, excludeBookingId, BLOCKING_STATUSES, totalRooms]
   );
   return Math.max(0, totalRooms - rows[0].max_booked);
 }

@@ -62,4 +62,4 @@ export function whatsappLink(phone, text = "") {
 // Switch for the "Book a room" / "Conferences & events" links on the homepage and in the footer.
 // Set to true when the booking system has been fully tested and should be visible to guests.
 // (The pages /booking, /events and /admin work either way – this only hides the links.)
-export const SHOW_BOOKING_LINKS = false;
+export const SHOW_BOOKING_LINKS = true;

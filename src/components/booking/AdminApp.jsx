@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import s from "./booking.module.css";
 import {
   formatMoney, calcPrice, BOOKING_STATUSES, BLOCKING_STATUSES, PAYMENT_STATUSES, PAYMENT_METHODS,
-  BOOKING_SOURCES, INQUIRY_STATUSES, EVENT_TYPES, whatsappLink, mapsLink,
+  BOOKING_SOURCES, INQUIRY_STATUSES, EVENT_TYPES, mapsLink,
 } from "@/lib/booking/shared";
 import { ugandaToday as today } from "./useToday";
 
@@ -24,6 +24,19 @@ async function api(method, body) {
   const d = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(d.error || "Error"); e.status = r.status; throw e; }
   return d;
+}
+
+// "Are you sure?" shown on the page itself (browser pop-ups do not work everywhere, e.g. in some app browsers).
+function ConfirmButton({ className, disabled, question, yes = "Yes", onConfirm, children }) {
+  const [ask, setAsk] = useState(false);
+  if (!ask) return <button type="button" className={className} disabled={disabled} onClick={() => setAsk(true)}>{children}</button>;
+  return (
+    <span className={s.confirmBox} role="alertdialog" aria-label={question}>
+      <span className={s.confirmQ}>{question}</span>
+      <button type="button" className={`${s.btnSmall} ${s.confirmYes}`} onClick={() => { setAsk(false); onConfirm(); }}>{yes}</button>
+      <button type="button" className={s.btnSmall} onClick={() => setAsk(false)}>No</button>
+    </span>
+  );
 }
 
 function confirmText(b, cur, st) {
@@ -94,7 +107,7 @@ function BookingModal({ booking, rooms, settings, onSave, onClose, role, onDelet
     <>
       <button className={s.btn} disabled={busy} onClick={() => save()}>{busy ? "Saving…" : isNew ? "Create booking" : rebooked ? "Save & rebook" : "Save"}</button>
       {!isNew && b.status !== "cancelled" && (
-        <button className={s.btnGhost} disabled={busy} onClick={() => confirm(`Cancel booking ${booking.ref}?`) && save({ status: "cancelled" })}>Cancel booking</button>
+        <ConfirmButton className={s.btnGhost} disabled={busy} question={`Cancel booking ${booking.ref}?`} yes="Yes, cancel" onConfirm={() => save({ status: "cancelled" })}>Cancel booking</ConfirmButton>
       )}
     </>
   );
@@ -185,7 +198,6 @@ function BookingModal({ booking, rooms, settings, onSave, onClose, role, onDelet
           </label>
           <div className={s.actions} style={{ marginTop: 10 }}>
             {b.email && <a className={s.btnGhost} href={`mailto:${b.email}?subject=${encodeURIComponent(`Booking confirmation ${b.ref || ""} – Hotel Alvers`)}&body=${encodeURIComponent(msg)}`}>✉ Write confirmation e-mail</a>}
-            {b.phone && <a className={s.btnGhost} href={whatsappLink(b.phone, msg)} target="_blank" rel="noopener noreferrer">WhatsApp guest</a>}
           </div>
           <p className={s.muted} style={{ marginBottom: 0 }}>Opens a ready-written confirmation. Send it, then tick the box above and save.</p>
         </fieldset>
@@ -200,10 +212,10 @@ function BookingModal({ booking, rooms, settings, onSave, onClose, role, onDelet
         <div className={s.actions}>
           {actions}
           {role === "super" && !isNew && (
-            <button className={`${s.btnGhost} ${s.dangerBtn}`} disabled={busy}
-              onClick={() => confirm(`Delete booking ${booking.ref} for ${booking.name} permanently? This cannot be undone.`) && onDelete(booking.id)}>
+            <ConfirmButton className={`${s.btnGhost} ${s.dangerBtn}`} disabled={busy} yes="Yes, delete"
+              question={`Delete ${booking.ref} (${booking.name}) permanently? This cannot be undone.`} onConfirm={() => onDelete(booking.id)}>
               Delete permanently
-            </button>
+            </ConfirmButton>
           )}
         </div>
       </div>
@@ -268,7 +280,7 @@ function Bookings({ data, onOpen, onNew, onStatus, onConfSent }) {
                   </td>
                   <td>
                     {b.email && <><a href={`mailto:${b.email}`}>{b.email}</a><br /></>}
-                    {b.phone} {b.phone && <a className={s.waLink} href={whatsappLink(b.phone)} target="_blank" rel="noopener noreferrer" title="WhatsApp">WA</a>}
+                    {b.phone}
                   </td>
                   <td>{b.room_type_name}<br /><span className={s.muted}>{b.rooms} room{b.rooms > 1 ? "s" : ""} · {b.guests} guest{b.guests > 1 ? "s" : ""}</span></td>
                   <td style={{ whiteSpace: "nowrap" }}><b>{formatMoney(b.total, b.currency)}</b></td>
@@ -308,6 +320,9 @@ function Calendar({ data, onOpen }) {
   const days = Array.from({ length: 14 }, (_, i) => addDays(start, i));
   const t = today();
   const active = data.bookings.filter((b) => BLOCKING_STATUSES.includes(b.status));
+  const closedOn = (r, d) => (data.closures || [])
+    .filter((c) => (!c.room_type_id || c.room_type_id === r.id) && c.start_date <= d && c.end_date > d)
+    .reduce((n, c) => n + (c.rooms_closed == null ? r.total_rooms : c.rooms_closed), 0);
   return (
     <>
       <div className={s.toolbar}>
@@ -316,7 +331,7 @@ function Calendar({ data, onOpen }) {
           <button className={s.btnGhost} onClick={() => setStart(today())}>Today</button>
           <button className={s.btnGhost} onClick={() => setStart(addDays(start, 7))}>Week →</button>
         </div>
-        <span className={s.muted}>Booked rooms / total per night. Hover a cell to see guests.</span>
+        <span className={s.muted}>Booked rooms / total per night. 🔒 = rooms closed by the hotel. Hover a cell to see guests.</span>
       </div>
       <div className={s.calWrap}>
         <table className={s.cal}>
@@ -329,15 +344,17 @@ function Calendar({ data, onOpen }) {
                 <td><b>{r.name}</b><br /><span className={s.muted}>{r.total_rooms} rooms</span></td>
                 {days.map((d) => {
                   const bs = active.filter((b) => b.room_type_id === r.id && b.check_in <= d && b.check_out > d);
-                  const used = bs.reduce((n, b) => n + b.rooms, 0);
+                  const booked = bs.reduce((n, b) => n + b.rooms, 0);
+                  const closed = Math.min(r.total_rooms, closedOn(r, d));
+                  const used = booked + closed;
                   const ratio = r.total_rooms ? used / r.total_rooms : 0;
                   const bg = used === 0 ? "#f2f6f1" : ratio >= 1 ? "#a33b2b" : ratio >= 0.6 ? "#e2a64a" : "#9cc4a6";
                   return (
                     <td key={d} className={d === t ? s.calToday : ""}>
                       <span className={s.calCell} style={{ background: bg, color: ratio >= 1 ? "#fff" : "#22372b", cursor: bs.length ? "pointer" : "default" }}
-                        title={bs.map((b) => `${b.name} (${b.rooms})`).join("\n") || "Free"}
+                        title={[...bs.map((b) => `${b.name} (${b.rooms})`), closed ? `Closed by hotel: ${closed}` : ""].filter(Boolean).join("\n") || "Free"}
                         onClick={() => bs[0] && onOpen(bs[0])}>
-                        {used}/{r.total_rooms}
+                        {closed ? "🔒 " : ""}{used}/{r.total_rooms}
                       </span>
                     </td>
                   );
@@ -361,6 +378,96 @@ function Calendar({ data, onOpen }) {
           </div>
         ))}
       </div>
+    </>
+  );
+}
+
+/* ---------------- Closed dates (hotel full / rooms not for sale) ---------------- */
+function ClosedDates({ closures, rooms, patch }) {
+  const t = today();
+  const empty = { room_type_id: "", start_date: t, end_date: addDays(t, 1), rooms_closed: "all", note: "" };
+  const [v, setV] = useState(empty);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const set = (k) => (e) => setV({ ...v, [k]: e.target.value });
+  const type = rooms.find((r) => String(r.id) === String(v.room_type_id));
+  const max = type ? type.total_rooms : 0;
+  const typeName = (id) => (id ? rooms.find((r) => r.id === id)?.name || "Room type" : "All room types");
+  const nights = v.start_date && v.end_date && v.end_date > v.start_date
+    ? Math.round((new Date(v.end_date) - new Date(v.start_date)) / 864e5) : 0;
+
+  async function add() {
+    setBusy(true); setMsg("");
+    try {
+      await patch({ action: "addClosure", closure: { ...v, rooms_closed: v.room_type_id ? v.rooms_closed : "all" } });
+      setMsg("Saved ✓ – these rooms can no longer be booked on the website for that period.");
+      setV(empty);
+    } catch (e) { setMsg(e.message); }
+    setBusy(false);
+  }
+  const list = [...closures].sort((a, b) => (a.start_date < b.start_date ? -1 : 1));
+  const current = list.filter((c) => c.end_date > t);
+  const past = list.filter((c) => c.end_date <= t);
+  const row = (c) => (
+    <div key={c.id} className={s.closureRow}>
+      <div>
+        {(() => {
+          const n = Math.round((new Date(c.end_date) - new Date(c.start_date)) / 864e5);
+          return <><b>{n === 1 ? fmtDate(c.start_date) : `${fmtDate(c.start_date)} – ${fmtDate(addDays(c.end_date, -1))}`}</b>
+            <span className={s.muted}> · {n} night{n > 1 ? "s" : ""} closed · bookable again from {fmtDate(c.end_date)}</span></>;
+        })()}<br />
+        {typeName(c.room_type_id)} · {c.rooms_closed == null ? "all rooms closed" : `${c.rooms_closed} room${c.rooms_closed > 1 ? "s" : ""} closed`}
+        {c.note ? <span className={s.muted}> · {c.note}</span> : null}
+      </div>
+      <ConfirmButton className={s.btnSmall} question="Open these dates again?" yes="Yes, open" onConfirm={() => patch({ action: "deleteClosure", id: c.id })}>Open again</ConfirmButton>
+    </div>
+  );
+
+  return (
+    <>
+      <p className={s.muted} style={{ marginBottom: 12 }}>
+        Close rooms for dates when the hotel is full (e.g. bookings by phone or other websites, a wedding, renovation).
+        Guests on the website then see the rooms as <b>not available</b> for those nights. Existing bookings are not changed.
+      </p>
+      <div className={s.roomEdit}>
+        <b>Close rooms</b>
+        <div className={s.grid3} style={{ marginTop: 10 }}>
+          <div className={s.field}><label>Closed from (first night)</label>
+            <input className={s.input} type="date" value={v.start_date} min={t} onChange={set("start_date")} /></div>
+          <div className={s.field}><label>Open again from</label>
+            <input className={s.input} type="date" value={v.end_date} min={addDays(v.start_date || t, 1)} onChange={set("end_date")} /></div>
+          <div className={s.field}><label>Which rooms</label>
+            <select className={s.select} value={v.room_type_id} onChange={(e) => setV({ ...v, room_type_id: e.target.value, rooms_closed: "all" })}>
+              <option value="">Whole hotel – all room types</option>
+              {rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+            </select></div>
+          {type && (
+            <div className={s.field}><label>How many rooms</label>
+              <select className={s.select} value={v.rooms_closed} onChange={set("rooms_closed")}>
+                <option value="all">All {max} rooms</option>
+                {Array.from({ length: Math.max(0, max - 1) }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n} of {max}</option>)}
+              </select></div>
+          )}
+          <div className={s.field}><label>Note (optional)</label>
+            <input className={s.input} value={v.note} onChange={set("note")} placeholder="e.g. Wedding, booked by phone" maxLength={200} /></div>
+        </div>
+        <p className={s.muted} style={{ margin: "8px 0" }}>
+          {nights > 0
+            ? <>Closes <b>{nights} night{nights > 1 ? "s" : ""}</b>: {fmtDate(v.start_date)} to {fmtDate(addDays(v.end_date, -1))} (last night). Bookable again from {fmtDate(v.end_date)}.</>
+            : "“Open again from” must be after “Closed from”."}
+        </p>
+        <button className={s.btn} disabled={busy || nights <= 0} onClick={add}>{busy ? "Saving…" : "Close these dates"}</button>
+        {msg && <p style={{ margin: "10px 0 0" }}>{msg}</p>}
+      </div>
+      <h2 className={s.sectionTitle} style={{ marginTop: 24 }}>Closed now and coming ({current.length})</h2>
+      {current.length === 0 && <p className={s.muted}>No closed dates.</p>}
+      {current.map(row)}
+      {past.length > 0 && (
+        <details style={{ marginTop: 16 }}>
+          <summary className={s.muted}>Earlier closed periods ({past.length})</summary>
+          {past.map(row)}
+        </details>
+      )}
     </>
   );
 }
@@ -393,7 +500,7 @@ function InquiryModal({ inquiry, settings, onSave, onClose, role, onDelete }) {
     <>
       <button className={s.btn} disabled={busy} onClick={() => save()}>{busy ? "Saving…" : rebooked ? "Save & rebook" : "Save"}</button>
       {v.status !== "closed" && (
-        <button className={s.btnGhost} disabled={busy} onClick={() => confirm(`Close enquiry ${inquiry.ref}?`) && save({ status: "closed" })}>Close enquiry</button>
+        <ConfirmButton className={s.btnGhost} disabled={busy} question={`Close enquiry ${inquiry.ref}?`} yes="Yes, close" onConfirm={() => save({ status: "closed" })}>Close enquiry</ConfirmButton>
       )}
     </>
   );
@@ -468,7 +575,6 @@ function InquiryModal({ inquiry, settings, onSave, onClose, role, onDelete }) {
           </label>
           <div className={s.actions} style={{ marginTop: 10 }}>
             {v.email && <a className={s.btnGhost} href={`mailto:${v.email}?subject=${encodeURIComponent(`Your ${String(v.event_type).toLowerCase()} enquiry ${v.ref} – Hotel Alvers`)}&body=${encodeURIComponent(msg)}`}>✉ Write e-mail</a>}
-            {v.phone && <a className={s.btnGhost} href={whatsappLink(v.phone, msg)} target="_blank" rel="noopener noreferrer">WhatsApp guest</a>}
           </div>
           <p className={s.muted} style={{ marginBottom: 0 }}>Opens a ready-written reply. Send it, then tick the box above and save.</p>
         </fieldset>
@@ -483,10 +589,10 @@ function InquiryModal({ inquiry, settings, onSave, onClose, role, onDelete }) {
         <div className={s.actions}>
           {actions}
           {role === "super" && (
-            <button className={`${s.btnGhost} ${s.dangerBtn}`} disabled={busy}
-              onClick={() => confirm(`Delete enquiry ${inquiry.ref} from ${inquiry.name} permanently? This cannot be undone.`) && onDelete(inquiry.id)}>
+            <ConfirmButton className={`${s.btnGhost} ${s.dangerBtn}`} disabled={busy} yes="Yes, delete"
+              question={`Delete ${inquiry.ref} (${inquiry.name}) permanently? This cannot be undone.`} onConfirm={() => onDelete(inquiry.id)}>
               Delete permanently
-            </button>
+            </ConfirmButton>
           )}
         </div>
       </div>
@@ -521,7 +627,7 @@ function Inquiries({ inquiries, currency, onOpen, onMailSent }) {
                 <td>
                   <b>{i.name}</b>{i.organization && <><br />{i.organization}</>}<br />
                   {i.email && <><a href={`mailto:${i.email}`}>{i.email}</a><br /></>}
-                  {i.phone} {i.phone && <a className={s.waLink} href={whatsappLink(i.phone)} target="_blank" rel="noopener noreferrer">WA</a>}
+                  {i.phone}
                 </td>
                 <td style={{ maxWidth: 260, whiteSpace: "pre-wrap" }}>
                   {i.message ? (i.message.length > 140 ? i.message.slice(0, 140) + "…" : i.message) : "–"}
@@ -622,7 +728,7 @@ function PhotoCard({ p, onSave, onDelete }) {
           <label className={s.muted}>Order</label>
           <input className={s.input} type="number" style={{ width: 70, padding: 6, fontSize: 14 }} value={v.sort_order} onChange={(e) => setV({ ...v, sort_order: e.target.value })} />
           <button className={s.btnSmall} disabled={!dirty} onClick={() => onSave(v)}>Save</button>
-          <button className={s.btnSmall} onClick={() => confirm("Delete this photo?") && onDelete(p.id)}>Delete</button>
+          <ConfirmButton className={s.btnSmall} question="Delete this photo?" yes="Yes, delete" onConfirm={() => onDelete(p.id)}>Delete</ConfirmButton>
         </div>
       </div>
     </div>
@@ -637,6 +743,7 @@ function Photos({ photos, patch }) {
     const files = [...e.target.files];
     e.target.value = "";
     if (!files.length) return;
+    const failed = [];
     for (let i = 0; i < files.length; i++) {
       setBusy(`Uploading ${i + 1} of ${files.length}…`);
       try {
@@ -645,10 +752,11 @@ function Photos({ photos, patch }) {
           action: "addPhoto", dataUrl, caption: files[i].name.replace(/\.[^.]+$/, "").replace(/[-_]/g, " "),
           on_booking: target !== "events", on_events: target !== "booking",
         });
-      } catch (err) { alert(err.message); }
+      } catch (err) { failed.push(`${files[i].name}: ${err.message}`); }
     }
     setBusy("");
-    setDone(`${files.length} photo${files.length > 1 ? "s" : ""} uploaded ✓`);
+    const ok = files.length - failed.length;
+    setDone(`${ok} photo${ok === 1 ? "" : "s"} uploaded ✓` + (failed.length ? ` – could not upload ${failed.join("; ")}` : ""));
   }
   return (
     <>
@@ -821,7 +929,7 @@ export default function AdminApp() {
 
   async function patch(body) {
     try { await api("PATCH", body); await load(); }
-    catch (e) { if (e.status === 401) setState("login"); else { if (body.action !== "saveBooking" && body.action !== "saveInquiry") alert(e.message); throw e; } }
+    catch (e) { if (e.status === 401) setState("login"); else { if (!["saveBooking", "saveInquiry", "addClosure"].includes(body.action)) { setErr(e.message); window.scrollTo({ top: 0, behavior: "smooth" }); } throw e; } }
   }
   async function logout() {
     await fetch("/api/booking/admin/login", { method: "DELETE" });
@@ -880,6 +988,7 @@ export default function AdminApp() {
         </div>
         <div className={s.tabs}>
           {[["bookings", `Room bookings (${bookings.length})`], ["calendar", "Calendar"], ["inquiries", `Event enquiries (${inquiries.length})`],
+            ["closed", `Closed dates${(data.closures || []).filter((c) => c.end_date > t).length ? ` (${(data.closures || []).filter((c) => c.end_date > t).length})` : ""}`],
             ["rooms", "Rooms & prices"], ["photos", `Photos (${data.photos.length})`], ["settings", "Hotel info"]].map(([k, l]) => (
             <button key={k} className={`${s.tab} ${tab === k ? s.tabActive : ""}`} onClick={() => setTab(k)}>{l}</button>
           ))}
@@ -899,7 +1008,7 @@ export default function AdminApp() {
           <>
             <p className={s.muted} style={{ marginBottom: 12 }}>
               Price per night is for one guest incl. breakfast. The extra fee is added per night for the second guest in a room.
-              “Number of rooms” is how many rooms of this type can be booked – lower it to block rooms (e.g. renovation).
+              “Number of rooms” is how many rooms of this type exist. To stop bookings for certain dates, use the tab <b>Closed dates</b>.
             </p>
             {rooms.map((r) => (
               <RoomEditor key={r.id} room={r} currency={settings.currency} onSave={(room) => patch({ action: "saveRoom", room })} />
@@ -909,6 +1018,7 @@ export default function AdminApp() {
               onSave={(room) => patch({ action: "saveRoom", room })} />
           </>
         )}
+        {tab === "closed" && <ClosedDates closures={data.closures || []} rooms={rooms} patch={patch} />}
         {tab === "photos" && <Photos photos={data.photos} patch={patch} />}
         {tab === "settings" && <Settings settings={settings} patch={patch} />}
       </div>
