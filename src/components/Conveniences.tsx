@@ -9,9 +9,21 @@ import {
   Shield,
   PhoneCall,
   SquareParking,
+  Heart,
+  Presentation,
 } from "lucide-react"
 
 const conveniences = [
+  {
+    icon: Heart,
+    title: "Weddings & Celebrations",
+    description: "Venue for up to 300 guests",
+  },
+  {
+    icon: Presentation,
+    title: "Conferences & Meetings",
+    description: "Conference capacity up to 250 people",
+  },
   {
     icon: Clock,
     title: "24/7 Front Desk",

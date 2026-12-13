@@ -41,8 +41,8 @@ function PhoneButton({ number, whatsapp }: PhoneButtonProps) {
             <Tooltip>
                 <TooltipTrigger asChild>
                     <Button
-                        size="lg"
-                        className={`${whatsapp ? 'bg-green-500 hover:bg-green-600 text-white' : 'bg-white text-black hover:bg-gray-300'}`}
+                        variant="ghost"
+                        className="bg-transparent px-2 text-base font-semibold text-white shadow-none hover:bg-white/10 hover:text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.85)]"
                         onClick={handleClick}
                     >
                         {whatsapp ? (
