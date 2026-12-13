@@ -67,36 +67,29 @@ export default function Home() {
             />
           </div>
           <div className="relative z-10 text-center text-white px-4">
-            <h1 className="mb-6 flex justify-center" aria-label="Hotel Alvers – Mukono, Uganda">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/brand/logo.png"
-                alt="Hotel Alvers – Mukono, Uganda"
-                className="w-36 md:w-44 h-auto rounded-xl bg-[#fff8ef]/95 p-4 md:p-5 shadow-2xl ring-1 ring-white/60"
-              />
-            </h1>
-            <p className="text-xl md:text-2xl mb-6">Your Tranquil Haven in Mukono near Kampala</p>
+            <h1 className="sr-only">Hotel Alvers – Mukono, Uganda</h1>
+            <p className="text-2xl md:text-4xl font-semibold mb-7 [text-shadow:0_2px_6px_rgba(0,0,0,0.7)]">Your Tranquil Haven in Mukono near Kampala</p>
             {SHOW_BOOKING_LINKS && (
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-5">
+              <div className="flex flex-col sm:flex-row gap-3 justify-center items-center mb-4">
                 <Link
                   href="/booking"
-                  className="group inline-flex items-center justify-center gap-2 rounded-lg bg-[#C4742E] px-7 py-3.5 text-lg font-semibold text-white shadow-lg ring-2 ring-[#22372B] ring-offset-2 ring-offset-transparent hover:bg-[#a95f22] transition-colors"
+                  className="group inline-flex items-center justify-center gap-2 rounded-md bg-[#C4742E] px-5 py-2.5 text-base font-semibold text-white shadow-md hover:bg-[#a95f22] transition-colors"
                 >
-                  <BedDouble className="h-5 w-5" aria-hidden="true" />
+                  <BedDouble className="h-4 w-4" aria-hidden="true" />
                   Book a room
-                  <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/events"
-                  className="group inline-flex items-center justify-center gap-2 rounded-lg bg-[#fff8ef] px-7 py-3.5 text-lg font-semibold text-[#22372B] shadow-lg ring-2 ring-[#22372B] ring-offset-2 ring-offset-transparent hover:bg-white transition-colors"
+                  className="group inline-flex items-center justify-center gap-2 rounded-md bg-[#C4742E] px-5 py-2.5 text-base font-semibold text-white shadow-md hover:bg-[#a95f22] transition-colors"
                 >
-                  <CalendarHeart className="h-5 w-5" aria-hidden="true" />
+                  <CalendarHeart className="h-4 w-4" aria-hidden="true" />
                   Conferences &amp; events
-                  <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                 </Link>
               </div>
             )}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="flex flex-col sm:flex-row gap-1 sm:gap-6 justify-center items-center">
               <PhoneButton number="+256 392 176623" />
               <PhoneButton number="+256 752 601 770" whatsapp />
             </div>
@@ -117,38 +110,6 @@ export default function Home() {
           </div>
         </section>
 
-        {SHOW_BOOKING_LINKS && (
-          <section id="book" className="px-4 md:px-8 pb-16 bg-white">
-            <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Link
-                href="/booking"
-                className="group flex items-center gap-5 rounded-2xl border-2 border-[#22372B] bg-[#C4742E] p-6 text-white shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all"
-              >
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#22372B]">
-                  <BedDouble className="h-7 w-7" aria-hidden="true" />
-                </span>
-                <span className="flex-1">
-                  <span className="block text-xl font-bold">Book a room</span>
-                  <span className="block text-white/90">Choose dates and room – breakfast included. No payment needed now.</span>
-                </span>
-                <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/events"
-                className="group flex items-center gap-5 rounded-2xl border-2 border-[#22372B] bg-[#fff8ef] p-6 text-[#22372B] shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all"
-              >
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#C4742E] text-white">
-                  <CalendarHeart className="h-7 w-7" aria-hidden="true" />
-                </span>
-                <span className="flex-1">
-                  <span className="block text-xl font-bold">Conferences &amp; events</span>
-                  <span className="block text-gray-700">Weddings, parties, dinners and meetings – send us an enquiry.</span>
-                </span>
-                <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-              </Link>
-            </div>
-          </section>
-        )}
 
         {/* Experience Section */}
         <section id="experience" className="py-20 px-4 md:px-8 bg-gray-50">

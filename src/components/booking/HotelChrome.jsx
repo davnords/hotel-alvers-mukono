@@ -24,7 +24,7 @@ export function useHotelInfo() {
 export function Wordmark({ large = false }) {
   return (
     <Link href="/" className={`${s.logoLink} ${large ? s.logoLarge : ""}`} aria-label="Hotel Alvers – home">
-      <img src="/brand/logo-green.png" alt="Hotel Alvers – Mukono, Uganda" />
+      <img src="/brand/logo.png" alt="Hotel Alvers – Mukono, Uganda" />
     </Link>
   );
 }
