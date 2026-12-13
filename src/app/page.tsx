@@ -4,7 +4,7 @@ import PhoneButton from "@/components/PhoneButton";
 import Location from "@/components/Location";
 import Testimonials from "@/components/Testimonials";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Coffee, Hotel, Warehouse } from "lucide-react";
+import { Coffee, Hotel, Warehouse, BedDouble, CalendarHeart, ArrowRight } from "lucide-react";
 import Conveniences from "@/components/Conveniences";
 import Staff from "@/components/Staff";
 import Navbar from "@/components/Navbar";
@@ -77,19 +77,23 @@ export default function Home() {
             </h1>
             <p className="text-xl md:text-2xl mb-6">Your Tranquil Haven in Mukono near Kampala</p>
             {SHOW_BOOKING_LINKS && (
-              <div className="flex flex-col sm:flex-row gap-4 justify-center mb-4">
-                <a
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-5">
+                <Link
                   href="/booking"
-                  className="inline-flex items-center justify-center rounded-md bg-white px-8 py-3 text-lg font-semibold text-gray-900 shadow hover:bg-gray-100 transition-colors"
+                  className="group inline-flex items-center justify-center gap-2 rounded-lg bg-[#C4742E] px-7 py-3.5 text-lg font-semibold text-white shadow-lg ring-2 ring-[#22372B] ring-offset-2 ring-offset-transparent hover:bg-[#a95f22] transition-colors"
                 >
+                  <BedDouble className="h-5 w-5" aria-hidden="true" />
                   Book a room
-                </a>
-                <a
+                  <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                </Link>
+                <Link
                   href="/events"
-                  className="inline-flex items-center justify-center rounded-md border border-white/80 px-8 py-3 text-lg font-semibold text-white hover:bg-white/10 transition-colors"
+                  className="group inline-flex items-center justify-center gap-2 rounded-lg bg-[#fff8ef] px-7 py-3.5 text-lg font-semibold text-[#22372B] shadow-lg ring-2 ring-[#22372B] ring-offset-2 ring-offset-transparent hover:bg-white transition-colors"
                 >
+                  <CalendarHeart className="h-5 w-5" aria-hidden="true" />
                   Conferences &amp; events
-                </a>
+                  <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                </Link>
               </div>
             )}
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -112,6 +116,39 @@ export default function Home() {
             </p>
           </div>
         </section>
+
+        {SHOW_BOOKING_LINKS && (
+          <section id="book" className="px-4 md:px-8 pb-16 bg-white">
+            <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Link
+                href="/booking"
+                className="group flex items-center gap-5 rounded-2xl border-2 border-[#22372B] bg-[#C4742E] p-6 text-white shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all"
+              >
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#22372B]">
+                  <BedDouble className="h-7 w-7" aria-hidden="true" />
+                </span>
+                <span className="flex-1">
+                  <span className="block text-xl font-bold">Book a room</span>
+                  <span className="block text-white/90">Choose dates and room – breakfast included. No payment needed now.</span>
+                </span>
+                <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/events"
+                className="group flex items-center gap-5 rounded-2xl border-2 border-[#22372B] bg-[#fff8ef] p-6 text-[#22372B] shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all"
+              >
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#C4742E] text-white">
+                  <CalendarHeart className="h-7 w-7" aria-hidden="true" />
+                </span>
+                <span className="flex-1">
+                  <span className="block text-xl font-bold">Conferences &amp; events</span>
+                  <span className="block text-gray-700">Weddings, parties, dinners and meetings – send us an enquiry.</span>
+                </span>
+                <ArrowRight className="h-6 w-6 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+            </div>
+          </section>
+        )}
 
         {/* Experience Section */}
         <section id="experience" className="py-20 px-4 md:px-8 bg-gray-50">

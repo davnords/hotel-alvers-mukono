@@ -43,9 +43,12 @@ export async function GET(request) {
   const photos = (await query(
     "SELECT id, url, caption, on_booking, on_events, sort_order FROM ba_photos ORDER BY sort_order, id"
   )).rows.map((p) => ({ ...p, src: p.url || `/api/booking/photo/${p.id}` }));
+  const closures = (await query(
+    "SELECT * FROM ba_closures WHERE end_date >= CURRENT_DATE - 30 ORDER BY start_date, id"
+  )).rows;
   const a = await authState();
   const auth = { role, staffPasswordSet: !!a.staffHash, superPasswordSet: !!a.superHash };
-  return NextResponse.json({ auth, settings, rooms, bookings, inquiries, photos });
+  return NextResponse.json({ auth, settings, rooms, bookings, inquiries, photos, closures });
 }
 
 // Create or update a booking (manual booking, rebooking, payment, notes …).
@@ -255,6 +258,26 @@ export async function PATCH(request) {
         "UPDATE ba_bookings SET status=$1, history = TRIM(history || $3), updated_at=NOW() WHERE id=$2",
         [b.status, old.id, `\n${stamp()}  Status ${old.status} → ${b.status}`]
       );
+      break;
+    }
+    case "addClosure": {
+      const c = b.closure || {};
+      if (!isIsoDate(c.start_date) || !isIsoDate(c.end_date)) return bad("Please choose both dates.");
+      if (c.end_date <= c.start_date) return bad("“Open again from” must be after “Closed from”.");
+      if (nightsBetween(c.start_date, c.end_date) > 366) return bad("A closed period can be at most one year.");
+      const typeId = c.room_type_id ? int(c.room_type_id, 1) : null;
+      if (typeId && !(await query("SELECT 1 FROM ba_room_types WHERE id=$1", [typeId])).rows[0]) return bad("Unknown room type");
+      const all = c.rooms_closed === "" || c.rooms_closed == null || c.rooms_closed === "all";
+      const n = all ? null : Number(c.rooms_closed);
+      if (!all && (!Number.isInteger(n) || n < 1)) return bad("Choose how many rooms to close.");
+      await query(
+        "INSERT INTO ba_closures (room_type_id, start_date, end_date, rooms_closed, note) VALUES ($1,$2,$3,$4,$5)",
+        [typeId, c.start_date, c.end_date, n, cleanText(c.note, 200)]
+      );
+      break;
+    }
+    case "deleteClosure": {
+      await query("DELETE FROM ba_closures WHERE id=$1", [int(b.id, 1)]);
       break;
     }
     case "confirmationSent": {

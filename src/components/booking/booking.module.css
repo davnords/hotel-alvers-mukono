@@ -347,3 +347,10 @@ a.btnGhost { display: inline-flex; align-items: center; text-decoration: none; }
 .siteNav a { font-size: 17px; }
 .footer { border-top-width: 8px; }
 @media (max-width: 600px) { .logoLink img { height: 76px; } .logoLarge img { height: 120px; } }
+
+/* v11: on-page confirmation instead of the browser's pop-up */
+.confirmBox { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 10px; border-radius: 8px; background: #fff4e5; border: 1px solid #f0c48a; font-size: 14px; }
+.confirmQ { font-weight: 600; color: #5a3410; }
+.confirmYes { background: #b3261e; border-color: #b3261e; color: #fff; }
+.confirmYes:hover { background: #8f1d17; }
+.closureRow { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background: #fff; border: 1px solid var(--line); border-left: 4px solid #a33b2b; border-radius: 8px; padding: 10px 14px; margin-top: 8px; font-size: 14px; }
