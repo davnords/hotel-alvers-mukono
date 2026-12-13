@@ -385,86 +385,117 @@ function Calendar({ data, onOpen }) {
 /* ---------------- Closed dates (hotel full / rooms not for sale) ---------------- */
 function ClosedDates({ closures, rooms, patch }) {
   const t = today();
-  const empty = { room_type_id: "", start_date: t, end_date: addDays(t, 1), rooms_closed: "all", note: "" };
-  const [v, setV] = useState(empty);
+  const active = rooms.filter((r) => r.active);
+  const full = () => Object.fromEntries(active.map((r) => [r.id, r.total_rooms]));
+  const [v, setV] = useState({ start_date: t, end_date: addDays(t, 1), note: "" });
+  const [open, setOpen] = useState(full);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const set = (k) => (e) => setV({ ...v, [k]: e.target.value });
-  const type = rooms.find((r) => String(r.id) === String(v.room_type_id));
-  const max = type ? type.total_rooms : 0;
-  const typeName = (id) => (id ? rooms.find((r) => r.id === id)?.name || "Room type" : "All room types");
   const nights = v.start_date && v.end_date && v.end_date > v.start_date
     ? Math.round((new Date(v.end_date) - new Date(v.start_date)) / 864e5) : 0;
+  const changes = active.filter((r) => Number(open[r.id]) < r.total_rooms);
+  const wholeHotel = active.length > 0 && active.every((r) => Number(open[r.id]) === 0);
+  const typeName = (id) => (id ? rooms.find((r) => r.id === id)?.name || "Room type" : "Whole hotel – all room types");
+  const typeTotal = (id) => rooms.find((r) => r.id === id)?.total_rooms;
 
-  async function add() {
+  async function save() {
     setBusy(true); setMsg("");
     try {
-      await patch({ action: "addClosure", closure: { ...v, rooms_closed: v.room_type_id ? v.rooms_closed : "all" } });
-      setMsg("Saved ✓ – these rooms can no longer be booked on the website for that period.");
-      setV(empty);
+      await patch({
+        action: "addClosures",
+        closures: changes.map((r) => ({
+          room_type_id: r.id, start_date: v.start_date, end_date: v.end_date, note: v.note,
+          rooms_closed: Number(open[r.id]) === 0 ? "all" : r.total_rooms - Number(open[r.id]),
+        })),
+      });
+      setMsg("Saved ✓ – the website now offers only the open rooms for that period.");
+      setOpen(full()); setV({ start_date: t, end_date: addDays(t, 1), note: "" });
     } catch (e) { setMsg(e.message); }
     setBusy(false);
   }
+
   const list = [...closures].sort((a, b) => (a.start_date < b.start_date ? -1 : 1));
   const current = list.filter((c) => c.end_date > t);
   const past = list.filter((c) => c.end_date <= t);
-  const row = (c) => (
-    <div key={c.id} className={s.closureRow}>
-      <div>
-        {(() => {
-          const n = Math.round((new Date(c.end_date) - new Date(c.start_date)) / 864e5);
-          return <><b>{n === 1 ? fmtDate(c.start_date) : `${fmtDate(c.start_date)} – ${fmtDate(addDays(c.end_date, -1))}`}</b>
-            <span className={s.muted}> · {n} night{n > 1 ? "s" : ""} closed · bookable again from {fmtDate(c.end_date)}</span></>;
-        })()}<br />
-        {typeName(c.room_type_id)} · {c.rooms_closed == null ? "all rooms closed" : `${c.rooms_closed} room${c.rooms_closed > 1 ? "s" : ""} closed`}
-        {c.note ? <span className={s.muted}> · {c.note}</span> : null}
+  const row = (c) => {
+    const n = Math.round((new Date(c.end_date) - new Date(c.start_date)) / 864e5);
+    const tot = typeTotal(c.room_type_id);
+    const what = c.rooms_closed == null
+      ? (c.room_type_id ? "all rooms closed (0 open)" : "all rooms closed")
+      : `${c.rooms_closed} closed${tot ? ` – ${Math.max(0, tot - c.rooms_closed)} of ${tot} open` : ""}`;
+    return (
+      <div key={c.id} className={s.closureRow}>
+        <div>
+          <b>{n === 1 ? fmtDate(c.start_date) : `${fmtDate(c.start_date)} – ${fmtDate(addDays(c.end_date, -1))}`}</b>
+          <span className={s.muted}> · {n} night{n > 1 ? "s" : ""} · bookable again from {fmtDate(c.end_date)}</span><br />
+          {typeName(c.room_type_id)} · {what}
+          {c.note ? <span className={s.muted}> · {c.note}</span> : null}
+        </div>
+        <ConfirmButton className={s.btnSmall} question="Open these rooms again?" yes="Yes, open" onConfirm={() => patch({ action: "deleteClosure", id: c.id })}>Open again</ConfirmButton>
       </div>
-      <ConfirmButton className={s.btnSmall} question="Open these dates again?" yes="Yes, open" onConfirm={() => patch({ action: "deleteClosure", id: c.id })}>Open again</ConfirmButton>
-    </div>
-  );
+    );
+  };
 
   return (
     <>
       <p className={s.muted} style={{ marginBottom: 12 }}>
-        Close rooms for dates when the hotel is full (e.g. bookings by phone or other websites, a wedding, renovation).
-        Guests on the website then see the rooms as <b>not available</b> for those nights. Existing bookings are not changed.
+        Reduce or stop online bookings for a period – for example when rooms are sold by phone or on other websites, for a wedding, or during renovation.
+        Choose the dates, then set <b>how many rooms of each type should stay open</b>. Existing bookings are not changed.
       </p>
       <div className={s.roomEdit}>
-        <b>Close rooms</b>
+        <b>1. Choose the period</b>
         <div className={s.grid3} style={{ marginTop: 10 }}>
-          <div className={s.field}><label>Closed from (first night)</label>
+          <div className={s.field}><label>From (first night)</label>
             <input className={s.input} type="date" value={v.start_date} min={t} onChange={set("start_date")} /></div>
           <div className={s.field}><label>Open again from</label>
             <input className={s.input} type="date" value={v.end_date} min={addDays(v.start_date || t, 1)} onChange={set("end_date")} /></div>
-          <div className={s.field}><label>Which rooms</label>
-            <select className={s.select} value={v.room_type_id} onChange={(e) => setV({ ...v, room_type_id: e.target.value, rooms_closed: "all" })}>
-              <option value="">Whole hotel – all room types</option>
-              {rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-            </select></div>
-          {type && (
-            <div className={s.field}><label>How many rooms</label>
-              <select className={s.select} value={v.rooms_closed} onChange={set("rooms_closed")}>
-                <option value="all">All {max} rooms</option>
-                {Array.from({ length: Math.max(0, max - 1) }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n} of {max}</option>)}
-              </select></div>
-          )}
           <div className={s.field}><label>Note (optional)</label>
             <input className={s.input} value={v.note} onChange={set("note")} placeholder="e.g. Wedding, booked by phone" maxLength={200} /></div>
         </div>
-        <p className={s.muted} style={{ margin: "8px 0" }}>
+        <p className={s.muted} style={{ margin: "4px 0 16px" }}>
           {nights > 0
-            ? <>Closes <b>{nights} night{nights > 1 ? "s" : ""}</b>: {fmtDate(v.start_date)} to {fmtDate(addDays(v.end_date, -1))} (last night). Bookable again from {fmtDate(v.end_date)}.</>
-            : "“Open again from” must be after “Closed from”."}
+            ? <>{nights} night{nights > 1 ? "s" : ""}: {fmtDate(v.start_date)}{nights > 1 ? ` – ${fmtDate(addDays(v.end_date, -1))}` : ""}. Bookable again from {fmtDate(v.end_date)}.</>
+            : "“Open again from” must be after “From”."}
         </p>
-        <button className={s.btn} disabled={busy || nights <= 0} onClick={add}>{busy ? "Saving…" : "Close these dates"}</button>
+
+        <b>2. Rooms open for online booking in this period</b>
+        <table className={s.openTable}>
+          <thead><tr><th>Room type</th><th>Normally</th><th>Open in this period</th></tr></thead>
+          <tbody>
+            {active.map((r) => {
+              const o = Number(open[r.id]);
+              return (
+                <tr key={r.id} className={o < r.total_rooms ? s.openChanged : ""}>
+                  <td>{r.name}</td>
+                  <td>{r.total_rooms}</td>
+                  <td>
+                    <select className={s.select} value={o} onChange={(e) => setOpen({ ...open, [r.id]: Number(e.target.value) })}>
+                      {Array.from({ length: r.total_rooms + 1 }, (_, k) => r.total_rooms - k).map((k) => (
+                        <option key={k} value={k}>{k === r.total_rooms ? `${k} – all open` : k === 0 ? "0 – closed" : `${k} open`}</option>
+                      ))}
+                    </select>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "10px 0 14px" }}>
+          <button type="button" className={s.btnSmall} onClick={() => setOpen(Object.fromEntries(active.map((r) => [r.id, 0])))}>Close whole hotel</button>
+          <button type="button" className={s.btnSmall} onClick={() => setOpen(full())}>Reset – all open</button>
+        </div>
+        <button className={s.btn} disabled={busy || nights <= 0 || changes.length === 0} onClick={save}>
+          {busy ? "Saving…" : wholeHotel ? "Close the whole hotel for these dates" : changes.length ? `Save – reduce ${changes.length} room type${changes.length > 1 ? "s" : ""}` : "Lower a number above to save"}
+        </button>
         {msg && <p style={{ margin: "10px 0 0" }}>{msg}</p>}
       </div>
-      <h2 className={s.sectionTitle} style={{ marginTop: 24 }}>Closed now and coming ({current.length})</h2>
-      {current.length === 0 && <p className={s.muted}>No closed dates.</p>}
+      <h2 className={s.sectionTitle} style={{ marginTop: 24 }}>Reduced or closed now and coming ({current.length})</h2>
+      {current.length === 0 && <p className={s.muted}>Nothing closed – all rooms are bookable.</p>}
       {current.map(row)}
       {past.length > 0 && (
         <details style={{ marginTop: 16 }}>
-          <summary className={s.muted}>Earlier closed periods ({past.length})</summary>
+          <summary className={s.muted}>Earlier periods ({past.length})</summary>
           {past.map(row)}
         </details>
       )}
@@ -929,7 +960,7 @@ export default function AdminApp() {
 
   async function patch(body) {
     try { await api("PATCH", body); await load(); }
-    catch (e) { if (e.status === 401) setState("login"); else { if (!["saveBooking", "saveInquiry", "addClosure"].includes(body.action)) { setErr(e.message); window.scrollTo({ top: 0, behavior: "smooth" }); } throw e; } }
+    catch (e) { if (e.status === 401) setState("login"); else { if (!["saveBooking", "saveInquiry", "addClosure", "addClosures"].includes(body.action)) { setErr(e.message); window.scrollTo({ top: 0, behavior: "smooth" }); } throw e; } }
   }
   async function logout() {
     await fetch("/api/booking/admin/login", { method: "DELETE" });
@@ -988,7 +1019,7 @@ export default function AdminApp() {
         </div>
         <div className={s.tabs}>
           {[["bookings", `Room bookings (${bookings.length})`], ["calendar", "Calendar"], ["inquiries", `Event enquiries (${inquiries.length})`],
-            ["closed", `Closed dates${(data.closures || []).filter((c) => c.end_date > t).length ? ` (${(data.closures || []).filter((c) => c.end_date > t).length})` : ""}`],
+            ["closed", `Close rooms${(data.closures || []).filter((c) => c.end_date > t).length ? ` (${(data.closures || []).filter((c) => c.end_date > t).length})` : ""}`],
             ["rooms", "Rooms & prices"], ["photos", `Photos (${data.photos.length})`], ["settings", "Hotel info"]].map(([k, l]) => (
             <button key={k} className={`${s.tab} ${tab === k ? s.tabActive : ""}`} onClick={() => setTab(k)}>{l}</button>
           ))}

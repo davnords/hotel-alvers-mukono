@@ -1,5 +1,6 @@
 import Image from "next/image";
 import PhotoGrid from "@/components/PhotoGrid";
+import HotelSlideshow from "@/components/HotelSlideshow";
 import PhoneButton from "@/components/PhoneButton";
 import Location from "@/components/Location";
 import Testimonials from "@/components/Testimonials";
@@ -107,6 +108,7 @@ export default function Home() {
               the centre of Mukono Town, which is situated 21 km east of central Kampala. Our hotel combines modern
               comfort with traditional African hospitality to create an unforgettable stay for our guests.
             </p>
+            <HotelSlideshow />
           </div>
         </section>
 
