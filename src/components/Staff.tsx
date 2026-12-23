@@ -37,6 +37,8 @@ export default function Staff() {
                         </div>
                     </div>
 
+                    <div className="xmas-hat-host">
+                    <span className="xmas-hat xmas-hat-photo" aria-hidden="true" />
                     <Card className="overflow-hidden">
                         <CardContent className="p-0">
                             <div className="grid md:grid-cols-2">
@@ -73,6 +75,7 @@ export default function Staff() {
                             </div>
                         </CardContent>
                     </Card>
+                    </div>
                 </div>
             </div>
         </section>

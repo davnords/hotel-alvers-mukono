@@ -1,13 +1,10 @@
 import Image from "next/image";
+import { isChristmas } from "@/lib/season";
 
-// Christmas card under the top bar. It disappears by itself at HIDE_FROM (Kampala time).
-// Next year: change the two dates (and the picture in public/seasonal if wanted).
-const FIRST_DAY = new Date("2026-12-20T00:00:00+03:00");
-const HIDE_FROM = new Date("2027-01-07T00:00:00+03:00");
+// Christmas card under the top bar. The dates are in src/lib/season.ts.
 
 export default function HolidayGreeting() {
-  const now = new Date();
-  if (now < FIRST_DAY || now >= HIDE_FROM) return null;
+  if (!isChristmas()) return null;
 
   return (
     <section aria-label="Season's greetings" className="bg-[#FBF3E4] sm:px-4 sm:py-6">

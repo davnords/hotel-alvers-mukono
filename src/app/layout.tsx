@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./christmas.css";
+import ChristmasTheme from "@/components/ChristmasTheme";
+import { themeScript } from "@/lib/season";
 import { Toaster } from "@/components/ui/sonner"
 
 const geistSans = localFont({
@@ -25,12 +28,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="!scroll-smooth">
+    <html lang="en" className="!scroll-smooth" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased overflow-x-hidden w-full`}
       >
         {children}
         <Toaster />
+        <ChristmasTheme />
       </body>
     </html>
   );

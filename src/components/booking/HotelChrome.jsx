@@ -23,8 +23,9 @@ export function useHotelInfo() {
 // The hotel logo. On the orange header/footer the version with green background is used.
 export function Wordmark({ large = false }) {
   return (
-    <Link href="/" className={`${s.logoLink} ${large ? s.logoLarge : ""}`} aria-label="Hotel Alvers – home">
+    <Link href="/" className={`xmas-hat-host ${s.logoLink} ${large ? s.logoLarge : ""}`} aria-label="Hotel Alvers – home">
       <img src="/brand/logo.png" alt="Hotel Alvers – Mukono, Uganda" />
+      <span className="xmas-hat" aria-hidden="true" />
     </Link>
   );
 }
@@ -39,7 +40,7 @@ const BOOKING_NAV = [
 /** @param {{ active?: string, links?: Array<{ href: string, label: string, key: string, cta?: boolean }>, sticky?: boolean }} props */
 export function SiteHeader({ active, links = BOOKING_NAV, sticky = false }) {
   return (
-    <header className={`${s.siteHeader} ${sticky ? s.siteHeaderSticky : ""}`}>
+    <header className={`xmas-header ${s.siteHeader} ${sticky ? s.siteHeaderSticky : ""}`}>
       <div className={s.siteHeaderInner}>
         <Wordmark />
         <nav className={s.siteNav}>
@@ -50,6 +51,7 @@ export function SiteHeader({ active, links = BOOKING_NAV, sticky = false }) {
           )}
         </nav>
       </div>
+      <div className="xmas-lights" aria-hidden="true" />
     </header>
   );
 }
@@ -172,7 +174,9 @@ export function SiteFooter({ settings }) {
   const year = (useToday() || "").slice(0, 4);
   const phones = (st.phone || "").split("/").map((p) => p.trim()).filter(Boolean);
   return (
-    <footer className={s.footer} id="contact">
+    <>
+    <div className="xmas-trees" aria-hidden="true" />
+    <footer className={`xmas-footer ${s.footer}`} id="contact">
       <div className={s.footerInner}>
         <div>
           <Wordmark large />
@@ -206,6 +210,7 @@ export function SiteFooter({ settings }) {
       </div>
       <div className={s.footerBottom}>© {year} Hotel Alvers Mukono</div>
     </footer>
+    </>
   );
 }
 

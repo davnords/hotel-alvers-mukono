@@ -1,0 +1,77 @@
+/* Christmas theme. Only active while <html> has the class "xmas" – see src/lib/season.ts for the dates. */
+.xmas-lights, .xmas-hat, .xmas-trees, .xmas-snow-edge { display: none; }
+
+.xmas { --xmas-red: #a5142a; --xmas-red-dark: #7f0d1f; --xmas-gold: #f3c65b; }
+
+/* Red header and footer with a string of lights */
+.xmas .xmas-header, .xmas .xmas-footer { --orange: var(--xmas-red); background-color: var(--xmas-red); }
+.xmas .xmas-lights { display: block; position: absolute; left: 0; right: 0; top: 100%; height: 44px; margin-top: 4px; pointer-events: none; }
+.xmas .xmas-lights::before, .xmas .xmas-lights::after { content: ""; position: absolute; inset: 0; background: url(/seasonal/lights-a.svg) repeat-x center top; }
+.xmas .xmas-lights::after { background-image: url(/seasonal/lights-b.svg); }
+@media (max-width: 767px) { .xmas .xmas-header { position: relative !important; } }
+
+.xmas .xmas-footer a:hover { color: var(--xmas-gold); }
+
+/* Santa hats */
+.xmas .xmas-hat-host { position: relative; }
+.xmas .xmas-hat { display: block; position: absolute; width: 58px; height: 45px; top: -25px; right: -22px; transform: rotate(14deg); background: url(/seasonal/santa-hat.svg) center / contain no-repeat; pointer-events: none; z-index: 2; }
+.xmas .xmas-hat-avatar { width: 40px; height: 31px; top: -18px; right: -9px; }
+.xmas .xmas-hat-photo { width: 104px; height: 80px; top: -46px; right: auto; left: -30px; transform: scaleX(-1) rotate(16deg); }
+
+/* Buttons and accents turn red */
+.xmas .bg-\[\#C4742E\], .xmas .data-\[state\=active\]\:bg-\[\#C4742E\][data-state="active"] { background-color: var(--xmas-red); }
+.xmas .hover\:bg-\[\#a95f22\]:hover { background-color: var(--xmas-red-dark); }
+.xmas .text-\[\#C4742E\] { color: var(--xmas-red); }
+
+/* Frosty backgrounds, so the snow shows against them */
+.xmas main > section.bg-white, .xmas main section.bg-white { background-color: #f1f7fb; }
+.xmas main section.bg-gray-50 { background-color: #e6f0f6; }
+
+/* Candy cane frame round the slideshow */
+.xmas [aria-roledescription="carousel"] {
+  border: 10px solid transparent;
+  background: repeating-linear-gradient(45deg, #c8102e 0 14px, #fff 14px 28px) border-box;
+}
+
+/* A little snowflake line under the headings */
+.xmas main > section h2:not(.sr-only)::after { content: "❄\FE0E  ✶  ❄\FE0E" / ""; display: block; margin-top: 8px; font-size: 16px; line-height: 1; letter-spacing: .3em; color: #c79a35; text-align: center; }
+
+/* Snow on the ground */
+.xmas .xmas-snow-edge { display: block; position: absolute; left: 0; right: 0; bottom: -1px; height: 40px; background: url(/seasonal/snow-edge.svg) repeat-x center bottom; pointer-events: none; }
+.xmas .xmas-trees { display: block; height: 120px; margin-bottom: -2px; background: url(/seasonal/trees.svg) repeat-x center bottom; pointer-events: none; }
+.xmas .xmas-footer { margin-top: 0; border-top-color: #fff; }
+
+/* Santa crosses the sky now and then */
+.xmas-sleigh { position: fixed; top: 24vh; left: 0; z-index: 61; white-space: nowrap; font-size: 34px; line-height: 1; pointer-events: none; transform: translateX(105vw); }
+.xmas-sleigh span { display: inline-block; }
+.xmas-sleigh .santa { position: relative; margin-left: 4px; }
+.xmas-sleigh .santa i { position: absolute; left: 9px; top: -19px; font-style: normal; font-size: 26px; }
+
+/* Buttons in the corners */
+.xmas-btn { position: fixed; bottom: 14px; z-index: 62; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; border-radius: 999px; background: #22372b; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.3); cursor: pointer; font: 600 14px/1 system-ui, sans-serif; }
+.xmas-btn:focus-visible { outline: 3px solid var(--xmas-gold); outline-offset: 2px; }
+.xmas-toggle { left: 14px; height: 40px; padding: 0 14px; gap: 6px; }
+.xmas-gift { right: 14px; width: 58px; height: 58px; font-size: 30px; background: var(--xmas-red); }
+.xmas-wish { position: fixed; right: 14px; bottom: 84px; z-index: 62; max-width: min(280px, calc(100vw - 28px)); padding: 14px 16px; border-radius: 14px; border: 2px solid var(--xmas-gold); background: #fff; color: #22372b; font: 600 16px/1.4 system-ui, sans-serif; box-shadow: 0 8px 26px rgba(0,0,0,.25); }
+
+@media (max-width: 600px) {
+  .xmas-sleigh { top: 40vh; }
+  .xmas-toggle { width: 40px; padding: 0; }
+  .xmas-toggle-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .xmas .xmas-lights::before { animation: xmas-blink 1.8s ease-in-out infinite; }
+  .xmas .xmas-lights::after { animation: xmas-blink 1.8s ease-in-out -.9s infinite; }
+  .xmas-sleigh { animation: xmas-fly 40s linear 3s infinite; }
+  .xmas-sleigh span { animation: xmas-bob .9s ease-in-out infinite alternate; }
+  .xmas-sleigh span:nth-child(2) { animation-delay: -.3s; }
+  .xmas-sleigh span:nth-child(3) { animation-delay: -.6s; }
+  .xmas-gift { animation: xmas-wiggle 6s ease-in-out infinite; }
+}
+.xmas-calm .xmas-lights::before, .xmas-calm .xmas-lights::after, .xmas-calm .xmas-gift { animation: none !important; }
+@keyframes xmas-blink { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+@keyframes xmas-fly { 0% { transform: translate(105vw, 6vh); } 30%, 100% { transform: translate(-280px, -8vh); } }
+@keyframes xmas-bob { to { transform: translateY(-7px); } }
+@keyframes xmas-wiggle { 0%, 86%, 100% { transform: none; } 89%, 95% { transform: rotate(-12deg) scale(1.08); } 92%, 98% { transform: rotate(12deg) scale(1.08); } }
+@media print { .xmas-snow, .xmas-sleigh, .xmas-btn, .xmas-wish, .xmas .xmas-lights { display: none !important; } }

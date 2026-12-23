@@ -119,6 +119,7 @@ export default function Testimonials() {
             >
               <Quote className="absolute right-5 top-5 h-8 w-8 text-[#C4742E]/25" aria-hidden="true" />
               <div className="flex items-center gap-3 mb-4">
+                <div className="xmas-hat-host shrink-0">
                 {r.avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={r.avatar} alt={r.name} className="h-12 w-12 rounded-full object-cover ring-2 ring-[#C4742E]/40" />
@@ -127,6 +128,8 @@ export default function Testimonials() {
                     {initials(r.name)}
                   </div>
                 )}
+                  <span className="xmas-hat xmas-hat-avatar" aria-hidden="true" />
+                </div>
                 <div>
                   <figcaption className="font-semibold text-gray-900">{r.name}</figcaption>
                   <p className="text-sm text-gray-500">{r.role}</p>

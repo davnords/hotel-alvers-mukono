@@ -101,6 +101,7 @@ export default function Home() {
               <PhoneButton number="+256 752 601 770" whatsapp />
             </div>
           </div>
+          <div className="xmas-snow-edge" aria-hidden="true" />
         </section>
 
         {/* About Section */}
