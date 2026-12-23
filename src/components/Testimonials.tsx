@@ -1,4 +1,7 @@
-import { Star, StarHalf, Quote } from "lucide-react"
+import Image from "next/image"
+import { Star, StarHalf } from "lucide-react"
+import { Heading, Section } from "@/components/Section"
+import ReviewScroller from "@/components/ReviewScroller"
 
 // Real guest reviews. Source: own guests, Google and Tripadvisor (excerpts, with the reviewer's
 // name as shown on the platform). Booking.com and Tripadvisor are named but never linked. Add new ones at the top of the list.
@@ -14,6 +17,34 @@ type Review = {
 
 const reviews: Review[] = [
   {
+    name: "George Njuguna",
+    role: "Google · December 2026",
+    quote: "It was a home away from home and we’ll definitely visit again.",
+    rating: 5,
+    source: "Google",
+  },
+  {
+    name: "Justus",
+    role: "Google · December 2026",
+    quote: "Staff are very respectable and nice delicious meals offered.",
+    rating: 5,
+    source: "Google",
+  },
+  {
+    name: "Josiah Mwendwa",
+    role: "Google · December 2026",
+    quote: "A very beautiful hotel with excellent service.",
+    rating: 5,
+    source: "Google",
+  },
+  {
+    name: "Akot Phildah",
+    role: "Google · December 2026",
+    quote: "Very clean environment, rooms very spotless and smells so fresh.",
+    rating: 4,
+    source: "Google",
+  },
+  {
     name: "Wilson",
     role: "Booking.com · Australia · November 2025",
     quote: "Staff were friendly and helpful and took care of everything.",
@@ -25,14 +56,6 @@ const reviews: Review[] = [
     role: "Tripadvisor · November 2026",
     quote: "We had an absolutely wonderful stay at this hotel! Everything was excellent, from friendly staff to the beautiful rooms and outstanding service.",
     source: "Tripadvisor",
-  },
-  {
-    name: "David Nordström",
-    role: "Tourist",
-    avatar: "/people/david-nordstrom.png",
-    quote: "Hotel Alvers exceeded all my expectations. The staff was incredibly attentive, and the rooms were immaculate. A true taste of Ugandan hospitality!",
-    rating: 5,
-    source: "Guest",
   },
   {
     name: "Google reviewer",
@@ -62,14 +85,6 @@ const reviews: Review[] = [
     source: "Booking.com",
   },
   {
-    name: "Karl Nordström",
-    role: "Tourist",
-    avatar: "/people/karl-nordstrom.jpeg",
-    quote: "We lived here for our vacation and it was fantastic. It provides much needed tranquility when escaping the busy Kampala and gives a good base for excursions.",
-    rating: 4.5,
-    source: "Guest",
-  },
-  {
     name: "Marco",
     role: "Booking.com · Germany · November 2026",
     quote: "Friendly staff, clean, good breakfast. Good value for money. The chefs made really good breakfast and always had the food ready on time.",
@@ -82,21 +97,16 @@ const GOOGLE_REVIEWS = "https://search.google.com/local/reviews?placeid=ChIJ3R55
 const GOOGLE_WRITE = "https://g.page/r/CQMi2N2d5xpeEBM/review"
 
 const RatingStars = ({ rating }: { rating: number }) => (
-  <div className="flex gap-0.5" aria-label={`${rating} out of 5 stars`}>
-    {[...Array(Math.floor(rating))].map((_, i) => (
-      <Star key={i} className="w-4 h-4 fill-[#C4742E] text-[#C4742E]" />
-    ))}
-    {rating % 1 !== 0 && <StarHalf className="w-4 h-4 fill-[#C4742E] text-[#C4742E]" />}
+  <div className="flex gap-0.5" role="img" aria-label={`${rating} out of 5 stars`}>
+    {[1, 2, 3, 4, 5].map((i) =>
+      rating >= i || rating < i - 0.5 ? (
+        <Star key={i} className={`h-4 w-4 ${rating >= i ? "fill-brand text-brand" : "text-forest/25"}`} />
+      ) : (
+        <StarHalf key={i} className="h-4 w-4 fill-brand text-brand" />
+      )
+    )}
   </div>
 )
-
-const sourceStyle: Record<Review["source"], string> = {
-  Guest: "bg-[#22372B]/10 text-[#22372B]",
-  Google: "bg-[#4285F4]/10 text-[#1a56c4]",
-  Tripadvisor: "bg-[#00AA6C]/10 text-[#00794d]",
-  "Trip.com": "bg-[#287DFA]/10 text-[#1f5fc0]",
-  "Booking.com": "bg-[#003580]/10 text-[#003580]",
-}
 
 function initials(name: string) {
   return name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()
@@ -104,68 +114,50 @@ function initials(name: string) {
 
 export default function Testimonials() {
   return (
-    <section className="py-20 px-4 md:px-8 bg-[#fbf6ef]">
-      <div className="max-w-6xl mx-auto">
-        <h2 className="text-3xl md:text-4xl font-bold mb-3 text-center">What Our Guests Say</h2>
-        <p className="text-center text-gray-600 mb-10">
-          Rated <b className="text-[#22372B]">4.6 out of 5</b> by travellers on Tripadvisor
-        </p>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {reviews.map((r) => (
-            <figure
-              key={r.name}
-              className="relative flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-[#e9dccb] hover:shadow-lg transition-shadow"
-            >
-              <Quote className="absolute right-5 top-5 h-8 w-8 text-[#C4742E]/25" aria-hidden="true" />
-              <div className="flex items-center gap-3 mb-4">
+    <Section tone="surface" className="overflow-hidden">
+      <ReviewScroller
+        heading={
+          <Heading className="mb-0 md:mb-0" intro={<>Rated <b className="font-semibold text-forest">4.6 out of 5</b> by travellers on Tripadvisor</>}>
+            What Our Guests Say
+          </Heading>
+        }
+      >
+        {reviews.map((r) => (
+          <li key={r.name} className="flex w-[82vw] max-w-[360px] shrink-0 snap-start">
+            <figure className="flex w-full flex-col rounded-2xl bg-white p-6 md:p-8">
+              <div className="flex h-5 items-center">
+                {r.rating ? <RatingStars rating={r.rating} /> : r.score ? <p className="text-sm font-semibold text-brand">Rated {r.score}</p> : null}
+              </div>
+              <blockquote className="mt-4 flex-1 text-pretty font-display text-[1.3rem] leading-[1.4] text-forest">&ldquo;{r.quote}&rdquo;</blockquote>
+              <div className="mt-8 flex items-center gap-3">
                 <div className="xmas-hat-host shrink-0">
-                {r.avatar ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={r.avatar} alt={r.name} className="h-12 w-12 rounded-full object-cover ring-2 ring-[#C4742E]/40" />
-                ) : (
-                  <div className="h-12 w-12 rounded-full bg-[#22372B] text-[#fff8ef] flex items-center justify-center font-semibold">
-                    {initials(r.name)}
-                  </div>
-                )}
+                  {r.avatar ? (
+                    <Image src={r.avatar} alt="" width={44} height={44} className="h-11 w-11 rounded-full object-cover" />
+                  ) : (
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-forest text-sm font-semibold text-[#fff8ef]">{initials(r.name)}</div>
+                  )}
                   <span className="xmas-hat xmas-hat-avatar" aria-hidden="true" />
                 </div>
-                <div>
-                  <figcaption className="font-semibold text-gray-900">{r.name}</figcaption>
-                  <p className="text-sm text-gray-500">{r.role}</p>
-                </div>
+                <figcaption>
+                  <span className="block font-semibold text-forest">{r.name}</span>
+                  <span className="block text-sm text-[#5b625d]">{r.role}{r.source === "Guest" ? " · Hotel guest" : r.role.startsWith(r.source) ? "" : ` · ${r.source}`}</span>
+                </figcaption>
               </div>
-              {r.rating ? <RatingStars rating={r.rating} /> : null}
-              {r.score ? (
-                <p className="text-sm font-semibold text-[#C4742E]">Rated {r.score}</p>
-              ) : null}
-              <blockquote className="mt-3 text-gray-700 italic leading-relaxed flex-1">&ldquo;{r.quote}&rdquo;</blockquote>
-              <span className={`mt-5 self-start rounded-full px-3 py-1 text-xs font-semibold ${sourceStyle[r.source]}`}>
-                {r.source === "Guest" ? "Hotel guest" : `Review on ${r.source}`}
-              </span>
             </figure>
-          ))}
-        </div>
+          </li>
+        ))}
+      </ReviewScroller>
 
-        <div className="mt-10 flex flex-col sm:flex-row gap-3 justify-center">
-          <a
-            href={GOOGLE_REVIEWS}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center rounded-md border border-[#22372B] px-6 py-3 font-semibold text-[#22372B] hover:bg-[#22372B] hover:text-white transition-colors"
-          >
-            Read our reviews on Google
-          </a>
-          <a
-            href={GOOGLE_WRITE}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center rounded-md bg-[#C4742E] px-6 py-3 font-semibold text-white hover:bg-[#a95f22] transition-colors"
-          >
-            Stayed with us? Write a review
-          </a>
-        </div>
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row md:mt-12">
+        <a href={GOOGLE_REVIEWS} target="_blank" rel="noopener noreferrer"
+          className="inline-flex min-h-12 items-center justify-center rounded-full border border-forest/25 px-6 font-semibold text-forest transition-colors hover:border-forest">
+          Read our reviews on Google
+        </a>
+        <a href={GOOGLE_WRITE} target="_blank" rel="noopener noreferrer"
+          className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-6 font-semibold text-white transition-colors hover:bg-brand-dark">
+          Stayed with us? Write a review
+        </a>
       </div>
-    </section>
+    </Section>
   )
 }

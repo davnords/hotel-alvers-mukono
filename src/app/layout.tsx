@@ -17,6 +17,12 @@ const geistMono = localFont({
   weight: "100 900",
 });
 
+const display = localFont({
+  src: "./fonts/Newsreader.woff2",
+  variable: "--font-display",
+  weight: "200 800",
+});
+
 export const metadata: Metadata = {
   title: "Hotel Alvers Mukono",
   description: "Your Tranquil Haven in Mukono, Kampala",
@@ -33,7 +39,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased overflow-x-hidden w-full`}
+        className={`${geistSans.variable} ${display.variable} ${geistMono.variable} antialiased w-full`}
       >
         {children}
         <Toaster />

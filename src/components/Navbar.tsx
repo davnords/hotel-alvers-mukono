@@ -1,6 +1,6 @@
 'use client'
 
-// Homepage top bar – the same green bar and "Hotel Alvers" logo text as the booking pages.
+// Homepage top bar – the same bar and logo as the booking pages.
 import { SiteHeader } from "@/components/booking/HotelChrome"
 import { SHOW_BOOKING_LINKS } from "@/lib/booking/shared"
 
@@ -18,5 +18,5 @@ const bookingLinks = [
 ]
 
 export default function Navbar() {
-    return <SiteHeader sticky links={SHOW_BOOKING_LINKS ? [...sectionLinks, ...bookingLinks] : sectionLinks} />
+    return <SiteHeader links={SHOW_BOOKING_LINKS ? [...sectionLinks, ...bookingLinks] : sectionLinks} />
 }

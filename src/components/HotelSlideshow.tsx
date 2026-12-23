@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import Image from "next/image"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
 // Photo slideshow under "Welcome to Hotel Alvers". Changes picture every 5 seconds,
@@ -34,7 +35,7 @@ export default function HotelSlideshow() {
 
   return (
     <div
-      className="relative mx-auto mt-12 max-w-5xl overflow-hidden rounded-2xl shadow-xl ring-1 ring-black/5 aspect-[4/3] sm:aspect-[16/9] bg-[#e9e3d6]"
+      className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#e9e3d6] sm:aspect-[16/9] md:rounded-3xl"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onTouchStart={(e) => { touchX.current = e.touches[0].clientX }}
@@ -48,34 +49,35 @@ export default function HotelSlideshow() {
       aria-label="Photos of Hotel Alvers"
     >
       {slides.map((s, k) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Image
           key={s.src}
           src={s.src}
           alt={s.caption}
-          loading={k < 2 ? "eager" : "lazy"}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out ${k === i ? "opacity-100" : "opacity-0"}`}
+          fill
+          sizes="(max-width: 1200px) 100vw, 1152px"
+          className={`object-cover transition-opacity duration-1000 ease-in-out ${k === i ? "opacity-100" : "opacity-0"}`}
           aria-hidden={k !== i}
         />
       ))}
 
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-5 pb-10 pt-12 text-left">
-        <p className="text-white text-lg font-semibold drop-shadow">{slides[i].caption}</p>
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-5 pb-6 pt-24 text-left md:px-8 md:pb-8">
+        <p className="font-display text-2xl text-white md:text-3xl">{slides[i].caption}</p>
       </div>
 
       <button type="button" onClick={() => go(i - 1)} aria-label="Previous photo"
-        className="absolute left-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/80 text-[#22372B] shadow hover:bg-white">
+        className="absolute right-[68px] bottom-5 md:right-20 md:bottom-7 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-forest transition-colors hover:bg-white">
         <ChevronLeft className="h-6 w-6" />
       </button>
       <button type="button" onClick={() => go(i + 1)} aria-label="Next photo"
-        className="absolute right-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/80 text-[#22372B] shadow hover:bg-white">
+        className="absolute right-4 bottom-5 md:right-7 md:bottom-7 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-forest transition-colors hover:bg-white">
         <ChevronRight className="h-6 w-6" />
       </button>
 
-      <div className="absolute bottom-3 inset-x-0 flex justify-center gap-2">
+      <div className="absolute inset-x-5 top-4 flex gap-1.5 md:inset-x-8 md:top-6">
         {slides.map((s, k) => (
-          <button key={s.src} type="button" onClick={() => go(k)} aria-label={`Show photo ${k + 1}: ${s.caption}`}
-            className={`h-2.5 rounded-full transition-all ${k === i ? "w-6 bg-[#C4742E]" : "w-2.5 bg-white/80 hover:bg-white"}`} />
+          <button key={s.src} type="button" onClick={() => go(k)} aria-label={`Show photo ${k + 1}: ${s.caption}`} className="flex h-6 flex-1 items-center">
+            <span className={`h-[3px] w-full rounded-full transition-colors duration-500 ${k === i ? "bg-white" : "bg-white/40"}`} />
+          </button>
         ))}
       </div>
     </div>

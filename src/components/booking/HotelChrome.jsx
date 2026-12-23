@@ -23,9 +23,12 @@ export function useHotelInfo() {
 // The hotel logo. On the orange header/footer the version with green background is used.
 export function Wordmark({ large = false }) {
   return (
-    <Link href="/" className={`xmas-hat-host ${s.logoLink} ${large ? s.logoLarge : ""}`} aria-label="Hotel Alvers – home">
-      <img src="/brand/logo.png" alt="Hotel Alvers – Mukono, Uganda" />
-      <span className="xmas-hat" aria-hidden="true" />
+    <Link href="/" className={`${s.logoLink} ${large ? s.logoLarge : ""}`} aria-label="Hotel Alvers – home">
+      <span className={`xmas-hat-host ${s.logoCard}`}>
+        <img src="/brand/logo.png" alt="" width="42" height="48" />
+        <span className="xmas-hat" aria-hidden="true" />
+      </span>
+      {!large && <span className={s.logoName}>Hotel Alvers</span>}
     </Link>
   );
 }
@@ -36,14 +39,30 @@ const BOOKING_NAV = [
   { href: "#contact", label: "Contact", key: "contact" },
 ];
 
-// The green top bar. `links` can be replaced (the homepage passes its own section links).
-/** @param {{ active?: string, links?: Array<{ href: string, label: string, key: string, cta?: boolean }>, sticky?: boolean }} props */
-export function SiteHeader({ active, links = BOOKING_NAV, sticky = false }) {
+// The top bar, with a fold-out menu on phones and tablets. `links` can be replaced (the homepage passes its own section links).
+/** @param {{ active?: string, links?: Array<{ href: string, label: string, key: string, cta?: boolean }> }} props */
+export function SiteHeader({ active, links = BOOKING_NAV }) {
+  const [open, setOpen] = useState(false);
+  const cta = links.find((l) => l.cta);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
+    const onDown = (e) => { if (!e.target.closest?.("[data-site-header]")) setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onDown);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("pointerdown", onDown); };
+  }, [open]);
   return (
-    <header className={`xmas-header ${s.siteHeader} ${sticky ? s.siteHeaderSticky : ""}`}>
+    <header data-site-header className={`xmas-header ${s.siteHeader}`}>
       <div className={s.siteHeaderInner}>
         <Wordmark />
-        <nav className={s.siteNav}>
+        {cta && <Link href={cta.href} className={s.headerCta}>{cta.label}</Link>}
+        <button type="button" className={s.menuBtn} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="site-menu" aria-label={open ? "Close menu" : "Open menu"}>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 8h16M4 16h16" />}
+          </svg>
+        </button>
+        <nav id="site-menu" className={`${s.siteNav} ${open ? s.siteNavOpen : ""}`} onClick={() => setOpen(false)}>
           {links.map((l) =>
             l.href.startsWith("/")
               ? <Link key={l.href} href={l.href} className={`${active === l.key ? s.navOn : ""} ${l.cta ? s.navCta : ""}`}>{l.label}</Link>

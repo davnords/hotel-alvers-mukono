@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
 @layer base {
@@ -88,4 +88,19 @@ body {
 }
 
 /* Sections jumped to from the sticky top bar should not hide under it */
-section[id], footer[id] { scroll-margin-top: 96px; }
+section[id], footer[id] { scroll-margin-top: 76px; }
+
+/* Brand colours. The Christmas theme only swaps these. */
+:root { --brand: #C4742E; --brand-dark: #A95F22; --brand-tint: #F8EBDF; --surface: #FBF7F1; }
+html, body { overflow-x: clip; }
+body { -webkit-tap-highlight-color: transparent; }
+
+/* Sections glide in softly while scrolling (only where the browser can do it without scripts) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(28px); } }
+  }
+}
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

@@ -17,7 +17,8 @@ type Flake = { x: number; y: number; r: number; v: number; sway: number; phase: 
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; color: string };
 
 export default function ChristmasTheme() {
-  const admin = (usePathname() || "").startsWith("/admin");
+  const path = usePathname() || "/";
+  const admin = path.startsWith("/admin");
   const [on, setOn] = useState(false);
   const [moving, setMoving] = useState(false);
   const [wish, setWish] = useState("");
@@ -55,7 +56,7 @@ export default function ChristmasTheme() {
       w = window.innerWidth; h = window.innerHeight;
       c.width = w * d; c.height = h * d;
       g.setTransform(d, 0, 0, d, 0, 0);
-      if (widthChanged) flakes = Array.from({ length: Math.round(Math.min(110, Math.max(45, w / 11))) }, () => make(true));
+      if (widthChanged) flakes = Array.from({ length: Math.round(Math.min(110, Math.max(28, w / 12))) }, () => make(true));
     };
     const draw = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -136,7 +137,7 @@ export default function ChristmasTheme() {
       <button type="button" className="xmas-btn xmas-toggle" onClick={toggle} aria-pressed={moving}>
         <span aria-hidden="true">❄️</span><span className="xmas-toggle-text">{moving ? "Stop snow" : "Let it snow"}</span>
       </button>
-      <button type="button" className="xmas-btn xmas-gift" onClick={open} aria-label="Open a Christmas present">
+      <button type="button" className={`xmas-btn xmas-gift ${path === "/" ? "" : "max-md:!hidden"}`} onClick={open} aria-label="Open a Christmas present">
         <span aria-hidden="true">🎁</span>
       </button>
       <div role="status">{wish && <p className="xmas-wish">{wish}</p>}</div>

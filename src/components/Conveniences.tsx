@@ -3,7 +3,6 @@ import {
   Wifi,
   Bug,
   ShowerHead,
-  Car,
   UtensilsCrossed,
   Shirt,
   Shield,
@@ -12,6 +11,7 @@ import {
   Heart,
   Presentation,
 } from "lucide-react"
+import { Heading, Section } from "@/components/Section"
 
 const conveniences = [
   {
@@ -73,29 +73,21 @@ const conveniences = [
 
 export default function Conveniences() {
   return (
-    <section className="py-12 px-4 md:px-8 bg-white">
-      <div className="max-w-6xl mx-auto">
-        <h2 className="text-3xl md:text-4xl font-bold mb-2 text-center">
-          For Your Convenience
-        </h2>
-        <p className="text-gray-600 text-center mb-8 max-w-2xl mx-auto">
-          Everything you need for a comfortable stay at Hotel Alvers
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 max-w-5xl mx-auto">
-          {conveniences.map((item) => (
-            <div key={item.title} className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-gray-50 transition-colors">
-              <div className="h-10 w-10 shrink-0 rounded-full bg-[#C4742E]/10 flex items-center justify-center">
-                <item.icon className="h-5 w-5 text-[#C4742E]" />
-              </div>
-              <div>
-                <h3 className="font-semibold leading-tight">{item.title}</h3>
-                <p className="text-sm text-gray-500 leading-snug">{item.description}</p>
-              </div>
+    <Section>
+      <Heading intro="Everything you need for a comfortable stay at Hotel Alvers">For Your Convenience</Heading>
+      <ul className="grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
+        {conveniences.map((item) => (
+          <li key={item.title} className="flex items-center gap-4 border-t border-forest/10 py-4 md:py-6">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-tint">
+              <item.icon className="h-5 w-5 text-brand" strokeWidth={1.75} aria-hidden="true" />
+            </span>
+            <div>
+              <h3 className="font-semibold leading-tight text-forest">{item.title}</h3>
+              <p className="mt-1 text-[15px] leading-snug text-[#5b625d]">{item.description}</p>
             </div>
-          ))}
-        </div>
-      </div>
-    </section>
+          </li>
+        ))}
+      </ul>
+    </Section>
   )
 }

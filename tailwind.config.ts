@@ -9,7 +9,17 @@ export default {
   ],
   theme: {
   	extend: {
+  		fontFamily: {
+  			display: ['var(--font-display)', 'Georgia', 'serif']
+  		},
   		colors: {
+  			brand: {
+  				DEFAULT: 'var(--brand)',
+  				dark: 'var(--brand-dark)',
+  				tint: 'var(--brand-tint)'
+  			},
+  			forest: '#22372B',
+  			surface: 'var(--surface)',
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {
