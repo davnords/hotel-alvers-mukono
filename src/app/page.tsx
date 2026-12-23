@@ -9,6 +9,7 @@ import { Coffee, Hotel, Warehouse, BedDouble, CalendarHeart, ArrowRight } from "
 import Conveniences from "@/components/Conveniences";
 import Staff from "@/components/Staff";
 import Navbar from "@/components/Navbar";
+import HolidayGreeting from "@/components/HolidayGreeting";
 import Footer from "@/components/Footer";
 import Link from "next/link";
 import { SHOW_BOOKING_LINKS } from "@/lib/booking/shared";
@@ -50,12 +51,17 @@ const facilityImages = [
   "/booking/gallery/hotel.jpg",
 ];
 
+// Re-render hourly so the holiday greeting goes away on its own
+export const revalidate = 3600;
+
 export default function Home() {
 
   return (
     <>
       <Navbar />
       <main className="min-h-screen w-full overflow-x-hidden">
+        <HolidayGreeting />
+
         {/* Hero Section */}
         <section id="hero" className="relative h-[58vh] min-h-[460px] md:h-[60vh] flex items-center justify-center py-8">
           <div className="absolute inset-0 z-0">
