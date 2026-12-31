@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./christmas.css";
+import "./newyear.css";
 import ChristmasTheme from "@/components/ChristmasTheme";
+import NewYearTheme from "@/components/NewYearTheme";
 import { themeScript } from "@/lib/season";
 import { Toaster } from "@/components/ui/sonner"
 
@@ -44,6 +46,7 @@ export default function RootLayout({
         {children}
         <Toaster />
         <ChristmasTheme />
+        <NewYearTheme />
       </body>
     </html>
   );

@@ -10,6 +10,7 @@ import Conveniences from "@/components/Conveniences";
 import Staff from "@/components/Staff";
 import Navbar from "@/components/Navbar";
 import HolidayGreeting from "@/components/HolidayGreeting";
+import NewYearGreeting from "@/components/NewYearGreeting";
 import Footer from "@/components/Footer";
 import Link from "next/link";
 import MobileActions from "@/components/MobileActions";
@@ -96,6 +97,7 @@ export default function Home() {
         </section>
 
         <HolidayGreeting />
+        <NewYearGreeting />
 
         {/* About Section */}
         <section id="about">

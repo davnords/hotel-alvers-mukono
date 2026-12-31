@@ -1,0 +1,98 @@
+/* New Year theme. Only active while <html> has the class "nye" – see src/lib/season.ts for the dates.
+   Looks only: nothing here moves or removes a button. It reuses the decoration hooks named xmas-*. */
+.nye-greeting { display: none; }
+
+.nye { --nye-gold: #f6c65b; --nye-cream: #fff3dc; --soft: #c9d8cf; --night: #0a1c15; --panel: #143024;
+  background: linear-gradient(#07150f, #0f2a1f 55%, #1c3423) fixed #0a1c15; }
+.nye body { background: transparent; }
+.nye-sky, .nye-paper { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.nye-sky { z-index: -1; }
+.nye-paper { z-index: 61; }
+
+/* Header: night green with a string of kitenge flags */
+.nye .xmas-header, .nye .xmas-footer { --orange: var(--night); }
+.nye .xmas-lights { display: block; position: absolute; left: 0; right: 0; top: 100%; height: 62px; margin-top: -3px; pointer-events: none; background: url(/seasonal/bunting.svg) repeat-x center top; }
+
+/* Hero: the hotel by night, with the year rising behind the roof */
+.nye #hero { background: transparent; min-height: 650px; }
+.nye #hero > img { content: url(/seasonal/hotel-night.webp); object-position: 46% 62%; }
+.nye #hero > .bg-gradient-to-t { background: linear-gradient(to top, rgba(7, 21, 15, .9), rgba(7, 21, 15, .35) 55%, transparent 75%); }
+.nye #hero::before { content: "2027" / ""; position: absolute; left: 0; right: 0; top: 0; padding-top: 72px; text-align: center; font: 600 min(29vw, 46svh)/1 var(--font-display), Georgia, serif; letter-spacing: -.03em; color: transparent; background: url(/seasonal/kitenge.svg) center / 120px; -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 3px var(--nye-gold); filter: drop-shadow(0 0 34px rgba(246, 198, 91, .5)); }
+.nye #hero::after { content: ""; position: absolute; z-index: 5; right: 5%; top: -40px; width: 118px; height: 248px; background: url(/seasonal/mirror-ball.svg) center / contain no-repeat; transform-origin: top; pointer-events: none; filter: drop-shadow(0 0 26px rgba(255, 243, 220, .45)); }
+.nye #hero p { text-shadow: 0 2px 18px rgba(0, 0, 0, .6); }
+
+/* Countdown */
+.nye .nye-greeting { display: block; position: relative; padding: 56px 20px 24px; }
+.nye-card { max-width: 1000px; margin: 0 auto; padding: clamp(32px, 6vw, 64px) clamp(20px, 5vw, 56px); text-align: center; color: var(--nye-cream); border: 18px solid transparent; background: linear-gradient(var(--night), var(--night)) padding-box, url(/seasonal/kitenge.svg) 0 0 / 72px border-box; border-radius: 28px; }
+.nye-card h2 { font: 400 clamp(1.8rem, 4.4vw, 3rem)/1.1 var(--font-display), Georgia, serif; letter-spacing: -.02em; text-wrap: balance; }
+.nye-card .nye-big { font-size: clamp(3rem, 10vw, 7rem); color: var(--nye-gold); }
+.nye-card p { max-width: 56ch; margin: 28px auto 0; font-size: 1.125rem; line-height: 1.6; color: var(--soft); text-wrap: pretty; }
+.nye-clock { display: flex; justify-content: center; gap: clamp(14px, 5vw, 56px); margin-top: 28px; }
+.nye-clock span { min-width: 2.2em; font-size: clamp(.95rem, 2vw, 1.15rem); color: var(--soft); }
+.nye-clock b { display: block; font: 400 clamp(3.6rem, 13vw, 8.5rem)/1 var(--font-display), Georgia, serif; font-variant-numeric: tabular-nums lining-nums; color: var(--nye-gold); }
+
+/* Homepage sections: transparent, so the fireworks show behind the text */
+.nye main .section { background: transparent; }
+.nye main .section h2 { color: var(--nye-gold); }
+.nye main .section .text-forest:not([class*="bg-white"]):not(h2) { color: var(--nye-cream); }
+.nye main .section [class*="text-[#5b625d]"] { color: var(--soft); }
+.nye main .section .text-brand { color: var(--nye-gold); }
+.nye main .section [class*="border-forest"]:not([class*="bg-white"]) { border-color: rgba(246, 198, 91, .35); }
+.nye main .section [class*="border-forest"]:is(a, button):hover { border-color: var(--nye-gold); }
+.nye main .section .bg-brand-tint, .nye main .section [role="tablist"], .nye main .section figure.bg-white { background: var(--panel); }
+.nye main .section .bg-forest { background: #2c5a45; }
+.nye main .section a.bg-forest:hover { background: #38715a; }
+.nye [aria-roledescription="carousel"] { border: 14px solid transparent; background: url(/seasonal/kitenge.svg) 0 0 / 56px border-box; }
+
+/* Booking and event pages: same night, the white form cards stay as they are */
+.nye main[class*="booking_wrap"] { background: transparent; }
+.nye [class*="booking_hero__"]::after { background: linear-gradient(to top, rgba(7, 21, 15, .95), rgba(7, 30, 24, .5)); }
+.nye [class*="booking_links__"] a, .nye [class*="booking_container"] > [class*="booking_gallerySection"] > h2 { color: var(--nye-gold); }
+.nye [class*="booking_container"] > [class*="booking_gallerySection"] > p { color: var(--soft); }
+
+/* Party hats */
+.nye .xmas-hat-host { position: relative; }
+.nye .xmas-hat { display: block; position: absolute; width: 27px; height: 32px; top: -7px; right: -15px; transform: rotate(24deg); background: url(/seasonal/party-hat.svg) center / contain no-repeat; pointer-events: none; z-index: 2; }
+.nye .xmas-hat-avatar { top: -23px; right: 1px; transform: rotate(16deg); }
+.nye .xmas-footer .xmas-hat { width: 48px; height: 56px; top: -34px; right: -20px; }
+.nye .xmas-hat-photo { width: 92px; height: 108px; top: -62px; right: auto; left: -24px; transform: rotate(-22deg); }
+
+/* Footer */
+.nye .xmas-trees { display: block; height: 40px; margin-top: 64px; background: url(/seasonal/kitenge.svg) repeat-x center / 80px 40px; }
+.nye .xmas-footer { margin-top: 0; }
+.nye .xmas-footer h3, .nye .xmas-footer a:not([aria-label]):hover { color: var(--nye-gold); }
+
+/* Buttons in the corners, same places as the Christmas ones */
+.nye-btn { position: fixed; bottom: 14px; z-index: 62; display: flex; align-items: center; justify-content: center; border: 2px solid var(--nye-gold); border-radius: 999px; background: #12261c; color: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, .4); cursor: pointer; font: 600 14px/1 system-ui, sans-serif; }
+.nye-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.nye-toggle { left: 14px; height: 40px; padding: 0 14px; gap: 6px; }
+.nye-bottle { right: 14px; width: 58px; height: 58px; font-size: 30px; background: #d6336c; }
+.nye-wish { position: fixed; right: 14px; bottom: 84px; z-index: 62; max-width: min(280px, calc(100vw - 28px)); padding: 14px 16px; border-radius: 14px; border: 2px solid var(--nye-gold); background: #fff; color: #22372b; font: 600 16px/1.4 system-ui, sans-serif; }
+
+@media (max-width: 767px) {
+  .nye #hero { min-height: 670px; }
+  .nye #hero::before { padding-top: 58px; font-size: min(40vw, 26svh); background-size: 72px; -webkit-text-stroke-width: 2px; }
+  .nye #hero::after { width: 70px; height: 147px; right: 5%; top: calc(58px + min(33vw, 21svh)); }
+  .nye #hero > img { object-position: 50% 50%; }
+  .nye-card { border-width: 12px; }
+  .nye .xmas-hat-photo { left: -8px; width: 74px; height: 86px; top: -50px; }
+}
+@media (max-width: 600px) {
+  body:has(.mobile-actions[data-show="true"]) .nye-btn { bottom: 88px; }
+  body:has(.mobile-actions[data-show="true"]) .nye-wish { bottom: 158px; }
+  .nye-toggle { width: 40px; padding: 0; }
+  .nye-toggle-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nye #hero::after { animation: nye-swing 7s ease-in-out infinite alternate; }
+  .nye-bottle { animation: nye-wiggle 6s ease-in-out infinite; }
+}
+.nye-calm #hero::after, .nye-calm .nye-bottle { animation: none !important; }
+@keyframes nye-swing { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes nye-wiggle { 0%, 86%, 100% { transform: none; } 89%, 95% { transform: rotate(-12deg) scale(1.08); } 92%, 98% { transform: rotate(12deg) scale(1.08); } }
+@media print { .nye-sky, .nye-paper, .nye-btn, .nye-wish, .nye .xmas-lights { display: none !important; } }
+@media (max-width: 767px) and (max-height: 759px) { .nye #hero::after { display: none; } }
+@media (max-height: 720px) {
+  .nye-toggle { width: 40px; padding: 0; }
+  .nye-toggle-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
